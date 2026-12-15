@@ -502,7 +502,7 @@ mod tests {
     fn butler_reports_only_owned_takings_without_overflow() {
         assert_eq!(report(&[(1, false, 500)]), None);
         assert_eq!(report(&[(1, true, 0)]).as_deref(), Some("Aucune recette à récupérer."));
-        assert_eq!(report(&[(1, true, u32::MAX), (2, true, 1), (3, false, 400)]).as_deref(), Some("$4,294,967,296 to collect from your businesses."));
+        assert_eq!(report(&[(1, true, u32::MAX), (2, true, 1), (3, false, 400)]).as_deref(), Some("4 294 967 296 $ à récupérer dans tes entreprises."));
     }
 
     #[test]

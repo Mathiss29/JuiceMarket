@@ -573,8 +573,8 @@ mod tests {
         let updated = home_markers(&[vacation.pin, homes[0].pin]);
         assert!(updated.iter().any(|m| m.same_pin(vacation) && m.status == Status::Owned && m.name == vacation.name));
         assert!(updated[0].same_pin(&homes[0]));
-        assert!(updated[0].name.ends_with("(Owned)"));
-        assert!(homes[0].name.ends_with("(For sale)"));
+        assert!(updated[0].name.ends_with("(possédée)"));
+        assert!(homes[0].name.ends_with("(à vendre)"));
     }
 
     #[test]
