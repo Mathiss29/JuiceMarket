@@ -718,14 +718,15 @@ mod tests {
         let k = key_of(Row::Biz(0, Some(1)));
         let (page, name, text, emp) = detail(k).unwrap();
         assert_eq!((page, name.as_str(), emp), (key_of(Row::Biz(0, None)), "Comptoir à pâtisseries", false));
-        assert_eq!(text, "Sells pastries with the coffee. Takings rise to $1,350 a day.");
+        assert_eq!(text, "Vend des pâtisseries avec le café. Les recettes passent à 1 350 $ par jour.");
         assert_eq!(detail(key_of(Row::Biz(0, None))).unwrap().0, crate::business::BUSINESSES[0].key);
         assert_eq!(detail(key_of(Row::Op(0, None))).unwrap().0, op_page(0));
-        assert_eq!(upgrade(Row::Op(0, Some(0))).unwrap().1, "Supplies cost $48 each, not $60.");
-        assert_eq!(upgrade(Row::Op(0, Some(1))).unwrap().1, "Buyers pay $275 a pill, not $250, before the distance bonus.");
-        assert_eq!(upgrade(Row::Op(0, Some(2))).unwrap().1, "Holds 50 pills and 50 supplies.");
+        assert_eq!(upgrade(Row::Op(0, Some(0))).unwrap().1, "Les fournitures coûtent 48 $ pièce au lieu de 60 $.");
+        assert_eq!(upgrade(Row::Op(0, Some(1))).unwrap().1, "Les acheteurs paient 275 $ l'unité (pill) au lieu de 250 $, avant le bonus de distance.");
+        assert_eq!(upgrade(Row::Op(0, Some(2))).unwrap().1, "Contient 50 pills et 50 fournitures.");
         assert_eq!(lower("Tables VIP"), "Tables VIP");
-        assert_eq!(lower("DJ invités"), "guest DJs");
+        assert_eq!(lower("DJ invités"), "DJ invités");
+        assert_eq!(lower("Horaires prolongés"), "horaires prolongés");
         for e in rows() {
             let d = detail(e.key).unwrap();
             for t in [&d.1, &d.2] {

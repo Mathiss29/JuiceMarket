@@ -403,10 +403,10 @@ mod tests {
     #[test]
     fn the_butler_has_one_penthouse_customize_row() {
         let all = rows();
-        let hires: Vec<_> = all.iter().filter(|row| row.name.contains(": butler ")).collect();
+        let hires: Vec<_> = all.iter().filter(|row| row.name.contains(": majordome ")).collect();
         assert_eq!(hires.len(), 1);
         let row = hires[0];
-        assert_eq!(row.name, "  Pegassi Penthouse: butler $50,000");
+        assert_eq!(row.name, "  Pegassi Penthouse: majordome 50 000 $");
         let (parent, name, about) = detail(row.key).unwrap();
         assert_eq!(customize_home(parent).unwrap().key, 0x01c6_75fb);
         assert_eq!(name, "Majordome");
@@ -425,7 +425,7 @@ mod tests {
         assert_eq!(price(0x2bfc_1c7d, pack("decor").unwrap()), 0);
         assert_eq!(lower("TV"), "TV");
         assert_eq!(lower("53 lb kettlebell"), "53 lb kettlebell");
-        assert_eq!(lower("Distributeur de snacks"), "snack machine");
+        assert_eq!(lower("Distributeur de snacks"), "distributeur de snacks");
         // Every pack's group is one the rooms know.
         for p in &PACKS {
             assert!(crate::shoprooms::FIXTURE_GROUPS.contains(&p.group), "{}", p.group);
@@ -438,10 +438,10 @@ mod tests {
         assert_eq!(pack_in(0x5c9c_70e7, "decor").unwrap().name, "Tapis et plantes");
         assert_eq!([("garage:storage", 800), ("garage:tools", 1_200), ("garage:bench", 900)].map(|(gr, _)| price(g, pack_in(g, gr).unwrap())), [800, 1_200, 900]);
         let names: Vec<String> = rows().into_iter().map(|e| e.name).collect();
-        assert!(names.iter().any(|n| n == "  Domestic Timbers Garage: customize"), "{names:?}");
+        assert!(names.iter().any(|n| n == "  Domestic Timbers Garage : aménager"), "{names:?}");
         // 7th Avenue Garage (the same shell, revision 2) sells the same four; a
         // garage with no groups (Shore Court) sells nothing.
-        assert!(names.iter().any(|n| n == "  7th Avenue Garage: customize"), "{names:?}");
+        assert!(names.iter().any(|n| n == "  7th Avenue Garage : aménager"), "{names:?}");
         assert_eq!(price(0xd113_02f8, pack_in(0xd113_02f8, "garage:storage").unwrap()), 800);
         assert!(!names.iter().any(|n| n.starts_with("  Shore Court Garage")));
         // Its Customize row and packs show under Garages; a home's under Homes.
@@ -458,12 +458,12 @@ mod tests {
         assert_eq!(price(0x5c9c_70e7, pack_in(0x5c9c_70e7, "staff").unwrap()), 30_000);
         assert_eq!(price(0x01c6_75fb, pack_in(0x01c6_75fb, "staff").unwrap()), 40_000);
         // (Revision 3, R31: no cook in the beach house either.)
-        assert!(!rows().iter().any(|e| e.name.starts_with("  Key Lento Beach House: cook")));
+        assert!(!rows().iter().any(|e| e.name.starts_with("  Key Lento Beach House: cuisinier")));
         // (Revision 2, R30: no cook in the penthouse: no row for him there.)
-        assert!(!rows().iter().any(|e| e.name.starts_with("  Pegassi Penthouse: cook")));
+        assert!(!rows().iter().any(|e| e.name.starts_with("  Pegassi Penthouse: cuisinier")));
         let all = rows();
-        assert!(all.iter().any(|e| e.name == "  Vice Seven Condo: cook $30,000"), "{:?}", all.iter().filter(|e| e.name.contains("cook")).map(|e| &e.name).collect::<Vec<_>>());
-        assert!(!all.iter().any(|e| e.name.starts_with("  Leonida Keys Trailer: housekeeper") || e.name.starts_with("  Watson Bay House: cook")));
+        assert!(all.iter().any(|e| e.name == "  Vice Seven Condo: cuisinier 30 000 $"), "{:?}", all.iter().filter(|e| e.name.contains("cuisinier")).map(|e| &e.name).collect::<Vec<_>>());
+        assert!(!all.iter().any(|e| e.name.starts_with("  Leonida Keys Trailer: femme de ménage") || e.name.starts_with("  Watson Bay House: cuisinier")));
         // Another module's rows are not packs (run 707: the bodyguards' tiers).
         for k in [0x4247_0001, 0x4247_0002, 0x4247_0003, 0x4247_00ff, 0x5550_0001, 0xe3e0_0010] {
             assert!(detail(k).is_none() && parts(k).is_none(), "{k:#x}");
