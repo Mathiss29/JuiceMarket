@@ -5,6 +5,7 @@
 
 mod agility;
 mod business;
+mod homerent;
 mod census;
 mod copyback;
 mod first_person_fov;

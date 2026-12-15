@@ -1515,7 +1515,7 @@ unsafe fn prompt(image: usize, me: [u64; 2], inventory: u32, pos: [f32; 3], e: &
             let op = &OPS[i];
             let g = e.goods;
             Some(match (s.owned, e.load) {
-                (false, _) if e.gate_open() => format!("{} is for sale for {}. Buy it in PandaMart on your phone.", op.name, money(op.price())),
+                (false, _) if e.gate_open() => format!("{} is for sale for {}. Buy it in JuiceMarket on your phone.", op.name, money(op.price())),
                 (false, _) => format!("{} is for sale once you own a business.", op.name),
                 (true, Some(_)) if kinds(&g) > 1 => format!("Hold Y   Sell your load here for {} ({}; a buyer pays up to {})", money(goods_value(&g, None)), goods_text(&g), money(goods_best(&g))),
                 (true, Some(l)) => format!("Hold Y   Sell the {} here for {} (a buyer pays up to {})", units(l.op, l.units), money(site_value(l)), money(best_sale(l))),

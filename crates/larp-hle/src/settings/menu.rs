@@ -520,7 +520,7 @@ fn hint_shown() -> bool {
 /// One line while the phone shows its vehicle app (or the player stands at
 /// a door the application offers) and the menu is closed.
 fn show_hint() {
-    let line = if shop::phone() { "Y   PandaMart".to_owned() } else { shop::door().unwrap_or_default() };
+    let line = if shop::phone() { "Y   JuiceMarket".to_owned() } else { shop::door().unwrap_or_default() };
     let columns = (line.len() as u16 + 3).max(30);
     overlay::show(Panel { columns, rows: vec![row(Band::Title, vec![span(1, line, Tone::Heading)])] });
 }
@@ -965,7 +965,7 @@ fn title_bar(page: usize) -> Row {
     let mut title = vec![span(1, "Settings", Tone::Heading)];
     // (PandaMart's Vehicles tab makes the row 11 columns longer.)
     let mut column = if pages() > PAGE_COUNT { 30 } else { 42 };
-    for (i, name) in ["Picture", "Untested", "Controls", "PandaMart"].iter().take(pages()).enumerate() {
+    for (i, name) in ["Picture", "Untested", "Controls", "JuiceMarket"].iter().take(pages()).enumerate() {
         let tone = if i == page { Tone::Value } else { Tone::Dim };
         let text = if i == page {
             format!("[{name}]")
@@ -1159,7 +1159,7 @@ fn show_shop(s: &State) {
     rows.push(row(
         Band::Plain,
         vec![
-            span(1, "PandaMart Private Clients. Every listing on one page.", Tone::Dim),
+            span(1, "JuiceMarket Private Clients. Every listing on one page.", Tone::Dim),
             span(WHEN_AT + 6, format!("{}/{}", at, list.len()), Tone::Dim),
         ],
     ));

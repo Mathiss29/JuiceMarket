@@ -153,9 +153,9 @@ pub fn hint() {
 
 fn show_hint() {
     let line = if phoneapp::on_home() && !phoneapp::is_open() {
-        Some("Y   PandaMart".to_owned())
+        Some("Y   JuiceMarket".to_owned())
     } else if shop::phone() {
-        Some("Y   The full list".to_owned())
+        Some("Y   La liste complète".to_owned())
     } else { shop::door().filter(|_| !shop::door_native()) };
     match line {
         Some(line) => {
@@ -321,7 +321,7 @@ fn act_on(m: &mut Menu, act: u32) {
             && let Some(&e) = m.at.checked_sub(1).and_then(|i| list.get(i))
         {
             shop::want(e.key);
-            m.note = Some(format!("{}: asked for.", shop::shown(e)));
+            m.note = Some(format!("{} : demandé.", shop::shown(e)));
         }
         return;
     }
@@ -373,14 +373,14 @@ fn wrap(text: &str, width: usize) -> Vec<String> {
 fn show_shop(m: &Menu) {
     let list = shop::listed();
     let at = m.at.min(list.len());
-    let mut rows = vec![row(Band::Title, vec![span(1, "Vehicle and house shop", Tone::Heading), span(COLUMNS - 10, format!("{}/{}", at, list.len()), Tone::Dim)])];
+    let mut rows = vec![row(Band::Title, vec![span(1, "Boutique de véhicules et de maisons", Tone::Heading), span(COLUMNS - 10, format!("{}/{}", at, list.len()), Tone::Dim)])];
     rows.push(row(Band::Rule, Vec::new()));
     for slot in 0..VISIBLE {
         let selected = m.top + slot == at;
         let band = if selected { Band::Selected } else { Band::Plain };
         if m.top + slot == 0 {
-            let value = if shop::free() { "free (where the game allows it)" } else { "the game's price" };
-            rows.push(row(band, vec![span(LABEL_AT, "Price", if selected { Tone::Heading } else { Tone::Text }), span(VALUE_AT, value, Tone::Value)]));
+            let value = if shop::free() { "gratuit (quand le jeu le permet)" } else { "le prix du jeu" };
+            rows.push(row(band, vec![span(LABEL_AT, "Prix", if selected { Tone::Heading } else { Tone::Text }), span(VALUE_AT, value, Tone::Value)]));
             continue;
         }
         let Some(&e) = list.get(m.top + slot - 1) else {
@@ -389,7 +389,7 @@ fn show_shop(m: &Menu) {
         };
         let mut spans = vec![span(LABEL_AT, shop::shown(e), if selected { Tone::Heading } else { Tone::Text })];
         if selected && m.sure {
-            spans.push(span(VALUE_AT, "A again buys it", Tone::Value));
+            spans.push(span(VALUE_AT, "A de nouveau pour acheter", Tone::Value));
         }
         rows.push(row(band, spans));
     }
@@ -401,7 +401,7 @@ fn show_shop(m: &Menu) {
     }
     rows.push(row(Band::Plain, vec![span(1, m.note.clone().unwrap_or_default(), Tone::Later)]));
     rows.push(row(Band::Rule, Vec::new()));
-    rows.push(row(Band::Plain, vec![span(1, "Up/Down move   A buy or change   B close", Tone::Dim)]));
+    rows.push(row(Band::Plain, vec![span(1, "Haut/Bas déplacer   A acheter ou changer   B fermer", Tone::Dim)]));
     overlay::show(Panel { columns: COLUMNS, rows });
 }
 

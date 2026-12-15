@@ -685,7 +685,7 @@ fn current_price(more: bool) -> u32 {
 
 fn asking_price(more: bool) -> String {
     match current_price(more) {
-        0 => "Free".to_owned(),
+        0 => "Gratuit".to_owned(),
         price => money(i64::from(price)),
     }
 }
@@ -704,7 +704,7 @@ pub(crate) fn live() -> (Vec<(u32, menu::Live)>, Vec<u32>) {
     if s.bays == 0 {
         let lines = vec!["50 bays. Parked vehicles keep their paint, parts and plate.".to_owned()];
         let price = asking_price(false);
-        let button = if price == "Free" { "Get it free".into() } else { "Buy".into() };
+        let button = if price == "Gratuit" { "Get it free".into() } else { "Acheter".into() };
         let l = menu::Live { lines, button: Some(button), price: Some(price), tag: (!ready).then(|| "Loading".into()), disabled: !ready, ..Default::default() };
         live.push((LOT, l));
         hidden.push(MORE);
@@ -714,10 +714,10 @@ pub(crate) fn live() -> (Vec<(u32, menu::Live)>, Vec<u32>) {
             "To park: drive in, stop and hold Y.".to_owned(),
             "To take a vehicle out: get in it.".to_owned(),
         ];
-        live.push((LOT, menu::Live { lines, tag: Some("Owned".into()), price: Some("Owned".into()), button: Some("View parked vehicles".into()), disabled: !ready, ..Default::default() }));
+        live.push((LOT, menu::Live { lines, tag: Some("Possédé".into()), price: Some("Possédé".into()), button: Some("View parked vehicles".into()), disabled: !ready, ..Default::default() }));
         if s.bays < MOST {
             let price = asking_price(true);
-            let button = if price == "Free" { "Add 50 bays free".into() } else { format!("Add 50 bays for {price}") };
+            let button = if price == "Gratuit" { "Add 50 bays free".into() } else { format!("Add 50 bays for {price}") };
             live.push((MORE, menu::Live { button: Some(button), price: Some(price), disabled: !ready, ..Default::default() }));
         } else {
             hidden.push(MORE);
@@ -799,7 +799,7 @@ pub(crate) fn tick(image: usize, original: usize) {
             let in_car = call(image + IN_ANY_VEHICLE, &[me[0], me[1], 0, 0, 0])[0] & 0xff != 0;
             if s.bays == 0 {
                 if !in_car && dist2(at, middle()) < 40.0 {
-                    line = Some((dist2(at, middle()), format!("Parking lot for street vehicles. {} in PandaMart.", asking_price(false))));
+                    line = Some((dist2(at, middle()), format!("Parking lot for street vehicles. {} in JuiceMarket.", asking_price(false))));
                 }
             } else if in_car && s.park.is_none() {
                 let v = call(image + VEHICLE_USING, &[me[0], me[1], 0]);

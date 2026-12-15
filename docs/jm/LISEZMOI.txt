@@ -1,0 +1,29 @@
+JuiceMarket v1 — mod pour VODKA 0.7.3 (GTA VI Series X 1.0.2.1)
+Basé sur PandaMart v4 de Leering (MIT). Mode histoire hors ligne uniquement.
+
+INSTALLATION
+1. Ferme le jeu. Garde une copie de tes sauvegardes.
+2. Copie le dossier « mods » de ce paquet à côté de vodka.exe
+   (dossier vodka-win64\mods). Il contient juicemarket.dll, juicemarket.ini et catalog\.
+3. Dans le lanceur VODKA, onglet Mods : active les mods natifs.
+4. Lance le mode histoire, ouvre le téléphone, choisis JuiceMarket
+   (ou appuie sur Y sur l'écran d'accueil du téléphone).
+
+NOUVEAU DANS JUICEMARKET
+- Location : sur la page d'une maison que tu possèdes, « Mettre en location ».
+  Elle rapporte un loyer chaque jour de jeu (par défaut 1 % de son prix),
+  jusqu'à 2 jours d'attente. Va devant la porte et maintiens Y pour récupérer
+  le loyer. Tant qu'elle est louée, tu ne peux plus y entrer. « Reprendre »
+  la rend de nouveau habitable (le loyer en attente t'est versé).
+- Vente : « Vendre » rend 70 % du prix de la maison. Les meubles et le
+  personnel sont perdus. La maison redevient achetable.
+- L'application, les maisons, garages, équipements, entreprises et messages
+  d'argent sont en français.
+
+RÉGLAGES
+juicemarket.ini (dans mods\) : prix, loyers ([rentals]), durée d'attente du
+loyer, pourcentage de revente. Modifie, enregistre, relance le jeu.
+
+DÉSINSTALLATION
+Ferme le jeu et retire juicemarket.dll du dossier mods. Tes sauvegardes du jeu
+ne sont jamais modifiées ; l'état du mod est rangé à côté, dans phonemod-saves.

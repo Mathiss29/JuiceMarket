@@ -110,7 +110,7 @@ pub(crate) fn live() -> Vec<(u32, menu::Live)> {
                 key,
                 menu::Live {
                     button: Some(button.into()),
-                    price: Some("No charge".into()),
+                    price: Some("Gratuit".into()),
                     disabled: !crate::modsave::ready() || (busy.is_some() && !cancel),
                     ..Default::default()
                 },

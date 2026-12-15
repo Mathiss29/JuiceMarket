@@ -5,7 +5,7 @@
 //! FIXTURE_GROUPS: a prop line of the home's table with `group <name>`), so
 //! a pack is a named group with a price and a line of text: the designer's
 //! later packs need only their `group` lines and a row in [`PACKS`]. An
-//! owned home's page has a "Customize" button (a catalogue row whose parent
+//! owned home's page has a "Aménager" button (a catalogue row whose parent
 //! is the home) that opens the home's packs: each pack a row whose parent is
 //! that Customize row, with its line of text, price and state. The rows are
 //! listed only while the home is owned. Buying charges through shopmoney,
@@ -66,33 +66,33 @@ struct Pack {
 /// The garage packs: UPGRADES.md's garage table (one price in every class;
 /// texts of revision 2.1, 2026-12-12).
 const PACKS: [Pack; 16] = [
-    Pack { group: "fridge", name: "Fridge", about: "A fridge with food in it. Hold Y at it to eat: {meal} pass and your health fills up.", prices: Some([K::FRIDGE_BUDGET, K::FRIDGE_MID, K::FRIDGE_UPPER, K::FRIDGE_LUXURY]), needs: None },
-    Pack { group: "shower", name: "Shower", about: "A shower. Hold Y in it to get clean: {shower} pass.", prices: Some([K::SHOWER_BUDGET, K::SHOWER_MID, K::SHOWER_UPPER, K::SHOWER_LUXURY]), needs: None },
-    Pack { group: "workout:kettlebell", name: "Kettlebell", about: "A 35 lb kettlebell. Press Y at it for the game's kettlebell swings.", prices: Some([K::KETTLEBELL_BUDGET, K::KETTLEBELL_MID, K::KETTLEBELL_UPPER, K::KETTLEBELL_LUXURY]), needs: None },
-    Pack { group: "workout:kettlebell2", name: "53 lb kettlebell", about: "A 53 lb kettlebell beside the first. Press Y at it for heavier swings.", prices: Some([K::KETTLEBELL2_BUDGET, K::KETTLEBELL2_MID, K::KETTLEBELL2_UPPER, K::KETTLEBELL2_LUXURY]), needs: Some("workout:kettlebell") },
-    Pack { group: "workout:treadmill", name: "Treadmill", about: "A treadmill. Press Y at it to run.", prices: Some([K::TREADMILL_BUDGET, K::TREADMILL_MID, K::TREADMILL_UPPER, K::TREADMILL_LUXURY]), needs: None },
-    Pack { group: "workout:bench", name: "Bench press", about: "A weight bench with a barbell. Press Y at it to bench press.", prices: Some([K::BENCH_BUDGET, K::BENCH_MID, K::BENCH_UPPER, K::BENCH_LUXURY]), needs: None },
-    Pack { group: "snacks", name: "Snack machine", about: "The gym's WORK BAR machine, with the game's own menu.", prices: Some([K::SNACKS_BUDGET, K::SNACKS_MID, K::SNACKS_UPPER, K::SNACKS_LUXURY]), needs: None },
-    Pack { group: "tv", name: "TV", about: "A TV on a stand.", prices: Some([K::TV_BUDGET, K::TV_MID, K::TV_UPPER, K::TV_LUXURY]), needs: None },
-    Pack { group: "wardrobe", name: "Wardrobe", about: "A wardrobe for the bedroom.", prices: Some([K::WARDROBE_BUDGET, K::WARDROBE_MID, K::WARDROBE_UPPER, K::WARDROBE_LUXURY]), needs: None },
-    Pack { group: "decor", name: "Rugs and plants", about: "Rugs and plants for the rooms. No charge.", prices: None, needs: None },
-    Pack { group: "garage:storage", name: "Steel shelf", about: "A five-level steel shelf in the corner. Clears the boxes and loose toolboxes.", prices: Some([K::GARAGE_SHELF; 4]), needs: None },
-    Pack { group: "garage:tools", name: "Tool cabinet", about: "A red tool cabinet with a socket set, a tool board with hand tools, and a trolley jack.", prices: Some([K::GARAGE_TOOLS; 4]), needs: None },
-    Pack { group: "garage:bench", name: "Bench vice and grinder", about: "A vice and a bench grinder on the workbench.", prices: Some([K::GARAGE_BENCH; 4]), needs: None },
-    Pack { group: "staff", name: "Housekeeper", about: "A housekeeper, on hand whenever you are home. Hold Y beside her for a meal: {meal} pass and your health fills up.", prices: Some([K::HOUSEKEEPER_MID, K::HOUSEKEEPER_MID, K::HOUSEKEEPER_UPPER, K::HOUSEKEEPER_LUXURY]), needs: None },
-    Pack { group: "staff:cook", name: "Cook", about: "A cook, in the kitchen whenever you are home. Hold Y beside him for a meal: {meal} pass and your health fills up.", prices: Some([K::COOK; 4]), needs: None },
-    Pack { group: "staff:butler", name: "Butler", about: "Hold Y beside him in the gym for a meal and a clean-up. In {meal}, your health and stamina fill up and he reports takings awaiting collection.", prices: Some([K::BUTLER; 4]), needs: None },
+    Pack { group: "fridge", name: "Frigo", about: "Un frigo rempli. Maintiens Y devant pour manger : {meal} passent et ta santé remonte au maximum.", prices: Some([K::FRIDGE_BUDGET, K::FRIDGE_MID, K::FRIDGE_UPPER, K::FRIDGE_LUXURY]), needs: None },
+    Pack { group: "shower", name: "Douche", about: "Une douche. Maintiens Y dedans pour te laver : {shower} passent.", prices: Some([K::SHOWER_BUDGET, K::SHOWER_MID, K::SHOWER_UPPER, K::SHOWER_LUXURY]), needs: None },
+    Pack { group: "workout:kettlebell", name: "Kettlebell", about: "Un kettlebell de 16 kg. Appuie sur Y devant pour faire des swings.", prices: Some([K::KETTLEBELL_BUDGET, K::KETTLEBELL_MID, K::KETTLEBELL_UPPER, K::KETTLEBELL_LUXURY]), needs: None },
+    Pack { group: "workout:kettlebell2", name: "53 lb kettlebell", about: "Un kettlebell de 24 kg à côté du premier. Appuie sur Y devant pour des swings plus lourds.", prices: Some([K::KETTLEBELL2_BUDGET, K::KETTLEBELL2_MID, K::KETTLEBELL2_UPPER, K::KETTLEBELL2_LUXURY]), needs: Some("workout:kettlebell") },
+    Pack { group: "workout:treadmill", name: "Tapis de course", about: "Un tapis de course. Appuie sur Y devant pour courir.", prices: Some([K::TREADMILL_BUDGET, K::TREADMILL_MID, K::TREADMILL_UPPER, K::TREADMILL_LUXURY]), needs: None },
+    Pack { group: "workout:bench", name: "Banc de musculation", about: "Un banc avec une barre. Appuie sur Y devant pour faire du développé couché.", prices: Some([K::BENCH_BUDGET, K::BENCH_MID, K::BENCH_UPPER, K::BENCH_LUXURY]), needs: None },
+    Pack { group: "snacks", name: "Distributeur de snacks", about: "Le distributeur WORK BAR de la salle de sport, avec le menu du jeu.", prices: Some([K::SNACKS_BUDGET, K::SNACKS_MID, K::SNACKS_UPPER, K::SNACKS_LUXURY]), needs: None },
+    Pack { group: "tv", name: "TV", about: "Une télé sur un meuble.", prices: Some([K::TV_BUDGET, K::TV_MID, K::TV_UPPER, K::TV_LUXURY]), needs: None },
+    Pack { group: "wardrobe", name: "Armoire", about: "Une armoire pour la chambre.", prices: Some([K::WARDROBE_BUDGET, K::WARDROBE_MID, K::WARDROBE_UPPER, K::WARDROBE_LUXURY]), needs: None },
+    Pack { group: "decor", name: "Tapis et plantes", about: "Des tapis et des plantes pour les pièces. Gratuit.", prices: None, needs: None },
+    Pack { group: "garage:storage", name: "Étagère en acier", about: "Une étagère en acier à cinq niveaux dans le coin. Range les cartons et les caisses à outils.", prices: Some([K::GARAGE_SHELF; 4]), needs: None },
+    Pack { group: "garage:tools", name: "Servante d'atelier", about: "Une servante rouge avec un jeu de douilles, un panneau d'outils et un cric rouleur.", prices: Some([K::GARAGE_TOOLS; 4]), needs: None },
+    Pack { group: "garage:bench", name: "Étau et touret", about: "Un étau et un touret à meuler sur l'établi.", prices: Some([K::GARAGE_BENCH; 4]), needs: None },
+    Pack { group: "staff", name: "Femme de ménage", about: "Une femme de ménage, présente quand tu es chez toi. Maintiens Y à côté d'elle pour un repas : {meal} passent et ta santé remonte au maximum.", prices: Some([K::HOUSEKEEPER_MID, K::HOUSEKEEPER_MID, K::HOUSEKEEPER_UPPER, K::HOUSEKEEPER_LUXURY]), needs: None },
+    Pack { group: "staff:cook", name: "Cuisinier", about: "Un cuisinier, en cuisine quand tu es chez toi. Maintiens Y à côté de lui pour un repas : {meal} passent et ta santé remonte au maximum.", prices: Some([K::COOK; 4]), needs: None },
+    Pack { group: "staff:butler", name: "Majordome", about: "Maintiens Y à côté de lui dans la salle de sport pour un repas et un brin de toilette. En {meal}, ta santé et ton endurance remontent au maximum et il t'annonce les recettes à récupérer.", prices: Some([K::BUTLER; 4]), needs: None },
 ];
 
 /// A garage's free decor (UPGRADES.md: the garage poster).
-const GARAGE_DECOR: Pack = Pack { group: "decor", name: "Garage poster", about: "A poster above the shelf corner. No charge.", prices: None, needs: None };
+const GARAGE_DECOR: Pack = Pack { group: "decor", name: "Affiche de garage", about: "Une affiche au-dessus du coin étagère. Gratuit.", prices: None, needs: None };
 
 /// The motels' staff: room service (design\STAFF.md), at a budget price.
-const ROOM_SERVICE: Pack = Pack { group: "staff", name: "Room service", about: "Room service, brought by a housekeeper while you are in. Hold Y beside her for a meal: {meal} pass and your health fills up.", prices: Some([K::ROOM_SERVICE; 4]), needs: None };
+const ROOM_SERVICE: Pack = Pack { group: "staff", name: "Service en chambre", about: "Le service en chambre, apporté par une femme de ménage quand tu es là. Maintiens Y à côté d'elle pour un repas : {meal} passent et ta santé remonte au maximum.", prices: Some([K::ROOM_SERVICE; 4]), needs: None };
 
 /// The housekeeper's text while the home's cook is hired (STAFF.md: the meal
 /// is his, she keeps the rooms tidy).
-const TIDY_ABOUT: &str = "A housekeeper who keeps the rooms tidy whenever you are home.";
+const TIDY_ABOUT: &str = "Une femme de ménage qui garde les pièces en ordre quand tu es chez toi.";
 
 /// The two motel rooms: room service instead of a housekeeper.
 fn motel(home: u32) -> bool {
@@ -165,7 +165,7 @@ fn customize_home(key: u32) -> Option<&'static crate::shopentry::Way> {
 
 /// Whether row `key` (a Customize row or a pack) belongs to a garage: the
 /// phone then shows it under Garages, not Homes (run 716: a garage's
-/// Customize page was headed "Homes").
+/// Customize page was headed "Maisons").
 pub(crate) fn of_garage(key: u32) -> bool {
     customize_home(key).or_else(|| parts(key).map(|p| p.1)).is_some_and(|w| is_garage(w.key))
 }
@@ -196,7 +196,7 @@ pub(crate) fn rows() -> Vec<menu::Entry> {
         if groups.is_empty() {
             continue;
         }
-        v.push(menu::Entry { key: key(i, CUSTOMIZE), name: format!("  {}: customize", w.name) });
+        v.push(menu::Entry { key: key(i, CUSTOMIZE), name: format!("  {} : aménager", w.name) });
         for group in groups {
             if let (Some(p), Some(bit)) = (pack_in(w.key, group), crate::shoprooms::FIXTURE_GROUPS.iter().position(|g| *g == group)) {
                 v.push(menu::Entry { key: key(i, bit as u8), name: format!("  {}: {} {}", w.name, lower(p.name), money(i64::from(price(w.key, p)))) });
@@ -216,13 +216,13 @@ fn price(home: u32, p: &Pack) -> u32 {
 pub(crate) fn detail(key: u32) -> Option<(u32, String, String)> {
     if let Some(w) = customize_home(key) {
         let what = if is_garage(w.key) { "garage" } else { "home" };
-        return Some((w.key, "Customize".to_owned(), format!("Add to {}. What you buy is in place at once if you are inside, and stays with the {what}.", w.name)));
+        return Some((w.key, "Aménager".to_owned(), format!("Équipe {}. Ce que tu achètes est installé tout de suite si tu es à l'intérieur, et reste avec la propriété.", w.name)));
     }
     let (i, w, group) = parts(key)?;
     let p = pack_in(w.key, group)?;
     // Two packs that share a corner say so in their text.
     let about = match replaces(w.key, group).and_then(pack) {
-        Some(o) => format!("{} It takes the {}'s corner: buying it takes the {} out.", crate::shopconfig::fill(p.about), lower(o.name), lower(o.name)),
+        Some(o) => format!("{} Il prend la place de cet équipement ({}) : l'acheter retire « {} ».", crate::shopconfig::fill(p.about), lower(o.name), lower(o.name)),
         None if group == "staff" && crate::shoprooms::staff::cook_hired(w.key) => TIDY_ABOUT.to_owned(),
         None => crate::shopconfig::fill(p.about),
     };
@@ -235,7 +235,7 @@ fn blocked(home: u32, p: &Pack) -> Option<String> {
     if let Some(n) = p.needs
         && !crate::shoprooms::has_fixture(home, n)
     {
-        return Some(format!("Buy the {} first", lower(pack(n).map_or(n, |x| x.name))));
+        return Some(format!("Achète d'abord : {}", lower(pack(n).map_or(n, |x| x.name))));
     }
     None
 }
@@ -259,7 +259,7 @@ pub(crate) fn live() -> (Vec<(u32, menu::Live)>, Vec<u32>) {
             let groups = crate::shoprooms::fixture_groups_of(w.key);
             let all = groups.iter().filter(|g| pack_in(w.key, g).is_some()).count();
             let have = groups.iter().filter(|g| pack_in(w.key, g).is_some() && crate::shoprooms::has_fixture(w.key, g)).count();
-            live.push((e.key, menu::Live { button: Some("Customize".into()), price: Some(format!("{have} of {all} installed")), ..Default::default() }));
+            live.push((e.key, menu::Live { button: Some("Aménager".into()), price: Some(format!("{have} sur {all} installés")), ..Default::default() }));
             continue;
         }
         let Some((_, w, group)) = parts(e.key) else { continue };
@@ -270,13 +270,13 @@ pub(crate) fn live() -> (Vec<(u32, menu::Live)>, Vec<u32>) {
         }
         let butler = group == "staff:butler";
         let l = if crate::shoprooms::has_fixture(w.key, group) {
-            menu::Live { button: Some(p.name.to_owned()), tag: Some(if butler { "Hired" } else { "Installed" }.into()), disabled: true, ..Default::default() }
+            menu::Live { button: Some(p.name.to_owned()), tag: Some(if butler { "Embauché" } else { "Installé" }.into()), disabled: true, ..Default::default() }
         } else if let Some(why) = blocked(w.key, p) {
             menu::Live { button: Some(format!("{}: {why}", p.name)), tag: Some(money(i64::from(price(w.key, p)))), disabled: true, ..Default::default() }
         } else {
             match price(w.key, p) {
-                0 => menu::Live { button: Some(if butler { "Hire butler".to_owned() } else { format!("Add {}", lower(p.name)) }), price: Some("No charge".into()), ..Default::default() },
-                c => menu::Live { button: Some(if butler { "Hire butler".to_owned() } else { format!("Buy {}", lower(p.name)) }), price: Some(money(i64::from(c))), ..Default::default() },
+                0 => menu::Live { button: Some(if butler { "Embaucher le majordome".to_owned() } else { format!("Ajouter {}", lower(p.name)) }), price: Some("Gratuit".into()), ..Default::default() },
+                c => menu::Live { button: Some(if butler { "Embaucher le majordome".to_owned() } else { format!("Acheter {}", lower(p.name)) }), price: Some(money(i64::from(c))), ..Default::default() },
             }
         };
         live.push((e.key, l));
@@ -301,7 +301,7 @@ pub(crate) fn ask(key: u32) {
         let list: Vec<String> = crate::shoprooms::fixture_groups_of(w.key)
             .into_iter()
             .filter_map(|g| pack_in(w.key, g).map(|p| (g, p)))
-            .map(|(g, p)| if crate::shoprooms::has_fixture(w.key, g) { format!("{} installed", lower(p.name)) } else { format!("{} {}", lower(p.name), money(i64::from(price(w.key, p)))) })
+            .map(|(g, p)| if crate::shoprooms::has_fixture(w.key, g) { format!("{} installé", lower(p.name)) } else { format!("{} {}", lower(p.name), money(i64::from(price(w.key, p)))) })
             .collect();
         menu::status(format!("{}: {}.", w.name, list.join(", ")));
         return;
@@ -309,11 +309,11 @@ pub(crate) fn ask(key: u32) {
     let Some((_, w, group)) = parts(key) else { return };
     let Some(p) = pack_in(w.key, group) else { return };
     let text = if !crate::shopentry::owned(w.key) {
-        Some(format!("Buy {} first.", w.name))
+        Some(format!("Achète d'abord {}.", w.name))
     } else if crate::shoprooms::has_fixture(w.key, group) {
-        Some(format!("The {} is already in {}.", lower(p.name), w.name))
+        Some(format!("« {} » est déjà dans {}.", lower(p.name), w.name))
     } else if let Some(why) = blocked(w.key, p) {
-        Some(format!("Not bought. {why}."))
+        Some(format!("Non acheté. {why}."))
     } else {
         None
     };
@@ -323,12 +323,12 @@ pub(crate) fn ask(key: u32) {
     }
     let mut s = STATE.lock().unwrap_or_else(|e| e.into_inner());
     if s.asked.is_some() || s.job.is_some() {
-        menu::status("Another purchase is in progress. Try again in a moment.");
+        menu::status("Un autre achat est en cours. Réessaie dans un instant.");
         return;
     }
     s.asked = Some(key);
     if price(w.key, p) > 0 {
-        menu::status(format!("Paying {} for the {} in {}.", money(i64::from(price(w.key, p))), lower(p.name), w.name));
+        menu::status(format!("Paiement de {} pour « {} » dans {}.", money(i64::from(price(w.key, p))), lower(p.name), w.name));
     }
 }
 
@@ -358,13 +358,13 @@ pub(crate) unsafe fn tick(image: usize, original: usize) {
         // A free pack (rugs and plants): no money moves.
         if cost == 0 {
             crate::shoprooms::set_fixture(w.key, group, true);
-            menu::status(if group == "staff:butler" { "Butler hired. He waits in the gym.".to_owned() } else { format!("Added the {} to {}.", lower(p.name), w.name) });
+            menu::status(if group == "staff:butler" { "Majordome embauché. Il t'attend dans la salle de sport.".to_owned() } else { format!("« {} » ajouté dans {}.", lower(p.name), w.name) });
             return;
         }
         // SAFETY: by contract.
         match unsafe { crate::shopmoney::start(image, inventory, Ask::Charge(cost), "a home's fixture") } {
             Ok(t) => s.job = Some((t, key, cost)),
-            Err(e) => menu::status(format!("The {} not bought. {e}", lower(p.name))),
+            Err(e) => menu::status(format!("« {} » non acheté. {e}", lower(p.name))),
         }
         return;
     }
@@ -375,7 +375,7 @@ pub(crate) unsafe fn tick(image: usize, original: usize) {
     let Some(p) = pack_in(w.key, group) else { return };
     if !o.charged() {
         tracing::warn!("packs: {} for {} not charged: {o:?}", p.name, w.name);
-        menu::status(format!("The {} not bought. {}.", lower(p.name), o.why()));
+        menu::status(format!("« {} » non acheté. {}.", lower(p.name), o.why()));
         return;
     }
     // The other of a shared corner goes, with what needs it.
@@ -385,14 +385,14 @@ pub(crate) unsafe fn tick(image: usize, original: usize) {
         for q in PACKS.iter().filter(|q| q.needs == Some(other)) {
             crate::shoprooms::set_fixture(w.key, q.group, false);
         }
-        gone = format!(" The {} is gone.", lower(pack(other).map_or(other, |x| x.name)));
+        gone = format!(" « {} » a été retiré.", lower(pack(other).map_or(other, |x| x.name)));
     }
     crate::shoprooms::set_fixture(w.key, group, true);
     tracing::info!("packs: {} bought for {} for {} (cash {} -> {})", p.name, w.name, money(i64::from(cost)), money(o.before), money(o.after));
     menu::status(if group == "staff:butler" {
-        format!("Butler hired for {}. He waits in the gym.", money(i64::from(cost)))
+        format!("Majordome embauché pour {}. Il t'attend dans la salle de sport.", money(i64::from(cost)))
     } else {
-        format!("Bought the {} for {} for {}.{gone}", lower(p.name), w.name, money(i64::from(cost)))
+        format!("« {} » acheté pour {} ({}).{gone}", lower(p.name), w.name, money(i64::from(cost)))
     });
 }
 
@@ -409,7 +409,7 @@ mod tests {
         assert_eq!(row.name, "  Pegassi Penthouse: butler $50,000");
         let (parent, name, about) = detail(row.key).unwrap();
         assert_eq!(customize_home(parent).unwrap().key, 0x01c6_75fb);
-        assert_eq!(name, "Butler");
+        assert_eq!(name, "Majordome");
         assert!(about.contains("15 minutes"));
         assert!(pack_in(0x5c9c_70e7, "staff:butler").is_none());
     }
@@ -425,7 +425,7 @@ mod tests {
         assert_eq!(price(0x2bfc_1c7d, pack("decor").unwrap()), 0);
         assert_eq!(lower("TV"), "TV");
         assert_eq!(lower("53 lb kettlebell"), "53 lb kettlebell");
-        assert_eq!(lower("Snack machine"), "snack machine");
+        assert_eq!(lower("Distributeur de snacks"), "snack machine");
         // Every pack's group is one the rooms know.
         for p in &PACKS {
             assert!(crate::shoprooms::FIXTURE_GROUPS.contains(&p.group), "{}", p.group);
@@ -434,8 +434,8 @@ mod tests {
         // UPGRADES.md's prices; a garage with no groups sells nothing.
         let g = 0xba1c_a319;
         assert!(is_garage(g) && !is_garage(0x5c9c_70e7));
-        assert_eq!(pack_in(g, "decor").unwrap().name, "Garage poster");
-        assert_eq!(pack_in(0x5c9c_70e7, "decor").unwrap().name, "Rugs and plants");
+        assert_eq!(pack_in(g, "decor").unwrap().name, "Affiche de garage");
+        assert_eq!(pack_in(0x5c9c_70e7, "decor").unwrap().name, "Tapis et plantes");
         assert_eq!([("garage:storage", 800), ("garage:tools", 1_200), ("garage:bench", 900)].map(|(gr, _)| price(g, pack_in(g, gr).unwrap())), [800, 1_200, 900]);
         let names: Vec<String> = rows().into_iter().map(|e| e.name).collect();
         assert!(names.iter().any(|n| n == "  Domestic Timbers Garage: customize"), "{names:?}");
@@ -452,7 +452,7 @@ mod tests {
         assert!(rows().into_iter().filter(|e| !is_garage_row(&e.name)).all(|e| !of_garage(e.key)));
         // House staff by class (STAFF.md): room service in the motels, the
         // housekeeper by the home's class, cooks where the designer placed them.
-        assert_eq!(pack_in(0x16aa_abe0, "staff").unwrap().name, "Room service");
+        assert_eq!(pack_in(0x16aa_abe0, "staff").unwrap().name, "Service en chambre");
         assert_eq!(price(0x16aa_abe0, pack_in(0x16aa_abe0, "staff").unwrap()), 5_000);
         assert_eq!(price(0x2bfc_1c7d, pack_in(0x2bfc_1c7d, "staff").unwrap()), 20_000);
         assert_eq!(price(0x5c9c_70e7, pack_in(0x5c9c_70e7, "staff").unwrap()), 30_000);

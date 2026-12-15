@@ -44,7 +44,7 @@ pub struct Row {
     /// Shown on the right (a price); a chevron when none and `more`.
     pub value: Option<String>,
     pub more: bool,
-    /// A chip beside the label ("Owned").
+    /// A chip beside the label ("Possédé").
     pub tag: Option<String>,
     /// A button that does nothing now: drawn dimmed.
     pub disabled: bool,
@@ -112,8 +112,28 @@ pub struct Page {
     pub tab: usize,
     /// The small green line above the title ("Listing 3 of 9 · Homes").
     pub kicker: Option<String>,
-    /// What the back mark goes back to, beside it ("Homes"); none: the mark alone.
+    /// What the back mark goes back to, beside it ("Maisons"); none: the mark alone.
     pub back_to: Option<String>,
+    /// JuiceMarket: how the rows are laid out (a list, a grid of tiles, an item's sheet).
+    pub layout: Layout,
+    /// JuiceMarket: the key bar at the foot ("A Voir · B Retour"), in place of the footer.
+    pub hints: Option<String>,
+    /// JuiceMarket: an item sheet's facts, as chips under its price.
+    pub chips: Vec<String>,
+    /// JuiceMarket: an item sheet's price, large, under its name.
+    pub big_price: Option<String>,
+}
+
+/// How a page lays out its rows (JuiceMarket).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Layout {
+    /// One row under another (every page before JuiceMarket's).
+    #[default]
+    List,
+    /// The item rows as tiles, `cols` a line; other rows under them.
+    Grid { cols: u8 },
+    /// An item's page: its photo, name, big price, chips, then a main button.
+    Sheet,
 }
 
 /// The screen's width in units: every length below is in these (320 makes
@@ -139,7 +159,7 @@ pub const LAST_APP_BOX: [u32; 4] = [150, 668, 262, 780];
 /// pill centred at 254, 882): the strip drawn anew with our app's name.
 pub const LABEL_BOX: [u32; 4] = [80, 844, 432, 922];
 /// The app's name in the label.
-pub const APP_NAME: &str = "PandaMart";
+pub const APP_NAME: &str = "JuiceMarket";
 
 /// The PandaMart badge's background (looked at over the title's home screen:
 /// a green no app next to it uses; `LARP_PHONE_ICON_BG=rrggbb` to try another).
@@ -311,32 +331,48 @@ pub fn banner_rows(width: u32, height: u32) -> (u32, u32) {
     (0, h)
 }
 
-// The "private broker" look (owner's choice, 2026-12-13; phone-mod\design\ui-rework\mock.html section a):
-// a near-black page, rows split by hairlines, titles in a serif, one green.
-const BACKGROUND: u32 = 0x0b0c0f;
+// JuiceMarket's "sunset + neon" look (owner's choice, 2026-12-15): a night-violet
+// page, a pink header edged in orange, cyan frames, the chosen thing in neon
+// pink, prices in orange, Bahnschrift.
+const BACKGROUND: u32 = 0x1d1033;
 /// Titles and the chosen row's text.
 const TEXT: u32 = 0xffffff;
 /// Values and names not chosen.
-const VALUE: u32 = 0xeceef2;
-/// The serif sales line.
-const PITCH: u32 = 0xd7dae0;
-/// Labels, the header.
-const SOFT: u32 = 0xb9bec8;
-/// Count lines, the footer, "Yours", disabled rows.
-const DIM: u32 = 0x80868f;
-/// The one accent: the kicker, the chosen tab's line, the chosen row's edge, the Buy bar.
-const ACCENT: u32 = 0x3fae6a;
-/// Text on the green bar.
-const ON_ACCENT: u32 = 0x03160a;
+const VALUE: u32 = 0xf3eefc;
+/// Text lines (an item's description).
+const PITCH: u32 = 0xc9b6e6;
+/// Labels, the key bar.
+const SOFT: u32 = 0xc9b6e6;
+/// Count lines, disabled rows.
+const DIM: u32 = 0x8f7fb0;
+/// The chosen thing: frame, the main button.
+const ACCENT: u32 = 0xff2fa0;
+/// Text on the pink button.
+const ON_ACCENT: u32 = 0x2a0418;
+/// The header band and its text.
+const HEAD: u32 = 0xff5e7e;
+const ON_HEAD: u32 = 0x3a0717;
+/// The header's edge and the prices.
+const SUN: u32 = 0xffb347;
+/// Frames of tiles not chosen, the chosen tab's line.
+const CYAN: u32 = 0x2fe6ff;
+/// Facts (chips, tile counts).
+const INFO: u32 = 0x9fe8f5;
+/// The chosen row's fill.
+const CHOSEN_BG: u32 = 0x3a0f35;
+/// A row's frame when not chosen.
+const FRAME: u32 = 0x3b2a5c;
+/// The key bar.
+const BAR: u32 = 0x120a22;
 /// Hairlines: white at this share over the background.
-const HAIR: f32 = 0.16;
+const HAIR: f32 = 0.10;
 /// A photo's place while it loads, and a bar's empty part.
-const BADGE: u32 = 0x1a1c21;
-/// A bar's filled part (not green: the green is for what A does).
-const FILL: u32 = 0x9aa0aa;
-const NOTICE: u32 = 0x15171c;
-const SERIF: &str = "Georgia";
-const SANS: &str = "Segoe UI";
+const BADGE: u32 = 0x2a1847;
+/// A bar's filled part.
+const FILL: u32 = 0x9fe8f5;
+const NOTICE: u32 = 0x2a1847;
+const SERIF: &str = "Bahnschrift";
+const SANS: &str = "Bahnschrift";
 /// The page's side margin, the header's line, the kicker, the title (units).
 const MARGIN: f32 = 20.0;
 const HEAD_Y: f32 = 11.0;
@@ -703,6 +739,10 @@ impl Canvas {
         }
         self.round_rect(0, 0, w, h, 0.0, BACKGROUND);
         let margin = self.px(MARGIN);
+        // The header: a pink band edged in orange under the title.
+        let head_h = self.px(TITLE_Y + TITLE_SIZE + 8.0);
+        self.round_rect(0, 0, w, head_h, 0.0, HEAD);
+        self.round_rect(0, head_h, w, head_h + self.px(5.0), 0.0, SUN);
         // The header line: the back mark and where it goes, the money on the right.
         let money_w = match &page.money {
             Some(m) => {
@@ -712,7 +752,7 @@ impl Canvas {
                 unsafe {
                     let _ = DeleteObject(font.into());
                 }
-                self.text(w - margin, self.px(HEAD_Y), 14.0, 400, SANS, SOFT, m, mw + 4, 2);
+                self.text(w - margin, self.px(HEAD_Y), 14.0, 400, SANS, TEXT, m, mw + 4, 2);
                 mw
             }
             None => 0,
@@ -722,25 +762,25 @@ impl Canvas {
                 Some(to) => format!("\u{2039}  {to}"),
                 None => "\u{2039}".to_owned(),
             };
-            self.text(margin, self.px(HEAD_Y), 14.0, 400, SANS, SOFT, &back, (w - 2 * margin - money_w - self.px(12.0)).max(self.px(30.0)), 0);
+            self.text(margin, self.px(HEAD_Y), 14.0, 400, SANS, ON_HEAD, &back, (w - 2 * margin - money_w - self.px(12.0)).max(self.px(30.0)), 0);
         }
         // The kicker (green) and the title (serif). A long name gets smaller
         // (to 60 %) before it is cut.
         if let Some(k) = &page.kicker {
             // (14 units: at 12 it was hard to read on the tilted phone, run 1089.)
-            self.text(margin, self.px(KICK_Y), 14.0, 400, SANS, ACCENT, k, w - 2 * margin, 0);
+            self.text(margin, self.px(KICK_Y), 14.0, 400, SANS, ON_HEAD, k, w - 2 * margin, 0);
         }
         let title_x = if page.title_mark { self.px(MARK.0 + MARK.2 + 9.0) } else { margin };
         self.shrink = 0.6;
         self.text(title_x, self.px(TITLE_Y), TITLE_SIZE, 400, SERIF, TEXT, &page.title, w - margin - title_x, 0);
         self.shrink = 0.78;
-        let mut y = self.px(TITLE_Y + TITLE_SIZE + 12.0);
+        let mut y = self.px(TITLE_Y + TITLE_SIZE + 20.0);
         // The tabs: plain words, the chosen one white over a green line; LB
         // and RB faint at the ends.
         if !page.tabs.is_empty() {
             let row_h = self.px(28.0);
             let top = y - self.px(4.0);
-            // (Run 765: at 11 units with 26 for each hint "Businesses" was cut.)
+            // (Run 765: at 11 units with 26 for each hint "Entreprises" was cut.)
             let hint = self.px(14.0);
             self.text(self.px(4.0), top + self.px(8.0), 8.5, 400, SANS, DIM, "LB", hint, 0);
             self.text(w - self.px(4.0), top + self.px(8.0), 8.5, 400, SANS, DIM, "RB", hint, 2);
@@ -771,12 +811,26 @@ impl Canvas {
                 let chosen = i == page.tab;
                 self.text(cx, top + self.px(14.0 - size * 0.55), size, 400, SANS, if chosen { TEXT } else { DIM }, name, cell + gap, 1);
                 if chosen {
-                    self.round_rect(cx - widths[i] / 2, top + row_h - self.px(2.5), cx + widths[i] / 2, top + row_h, 0.0, ACCENT);
+                    self.round_rect(cx - widths[i] / 2, top + row_h - self.px(2.5), cx + widths[i] / 2, top + row_h, 0.0, CYAN);
                 }
                 x += cell;
             }
             self.hairline(0, w, top + row_h);
             y = top + row_h + self.px(4.0);
+        }
+        // JuiceMarket's own layouts: a grid of tiles, an item's sheet.
+        match page.layout {
+            Layout::Grid { cols } => {
+                self.grid(page, cols.max(1) as i32, y);
+                self.foot(page);
+                return;
+            }
+            Layout::Sheet => {
+                self.sheet(page, y);
+                self.foot(page);
+                return;
+            }
+            Layout::List => {}
         }
         // Under the title the page scrolls as one: the photo (or the line
         // saying there is none), the rows and the inside photo. It moves so
@@ -785,7 +839,7 @@ impl Canvas {
         // long text and the rows under the chosen button with no sign.)
         let top = y;
         // (A clear gap over the footer: run 1092, a faded row ran into it.)
-        let bottom = h - self.px(if page.footer.is_some() { 58.0 } else { 10.0 });
+        let bottom = h - self.px(if page.hints.is_some() { 30.0 } else if page.footer.is_some() { 58.0 } else { 10.0 });
         let room = bottom - top;
         let ph = (w as f32 * 0.5) as i32;
         let photo = page.picture.as_ref().filter(|p| scaled(p, w as u32, ph as u32).is_some());
@@ -856,7 +910,7 @@ impl Canvas {
         if let Some(path) = inside {
             let y0 = y + self.px(8.0);
             if self.picture(path, 0, y0, w, y0 + ph, 0.0) {
-                self.text(margin, y0 + self.px(6.0), 12.0, 400, SANS, TEXT, "Inside", w / 2, 0);
+                self.text(margin, y0 + self.px(6.0), 12.0, 400, SANS, TEXT, "Intérieur", w / 2, 0);
             }
         }
         // The fades: above when scrolled, below when more follows.
@@ -876,7 +930,19 @@ impl Canvas {
             }
         }
         self.clip = (0, h);
-        if let Some(footer) = &page.footer {
+        self.foot(page);
+    }
+
+    /// The foot of every page: the key bar or the footer, and a notice.
+    fn foot(&mut self, page: &Page) {
+        let (w, h) = (self.w, self.h);
+        let margin = self.px(MARGIN);
+        if let Some(hints) = &page.hints {
+            // The key bar: a dark strip at the foot, in place of the footer.
+            let bh = self.px(22.0);
+            self.round_rect(0, h - bh, w, h, 0.0, BAR);
+            self.text(margin, h - bh + self.px(4.0), 12.0, 400, SANS, SOFT, hints, w - 2 * margin, 0);
+        } else if let Some(footer) = &page.footer {
             // Two lines at most, 14 units (at 12 it was hard to read on the
             // tilted phone, run 1089).
             let lines = wrap_words(footer, 40);
@@ -893,11 +959,184 @@ impl Canvas {
             // (Under the title, so the page's name stays readable.)
             let y0 = self.px(TITLE_Y + TITLE_SIZE + 10.0);
             self.round_rect(x0, y0, x1, y0 + nh, 0.0, NOTICE);
-            let edge = if page.notice_refused { 0xd9a441 } else { 0x6a6f78 };
+            let edge = if page.notice_refused { SUN } else { CYAN };
             self.outline(x0, y0, x1, y0 + nh, self.px(1.0).max(1), edge, 1.0);
             for (n, line) in lines.iter().take(4).enumerate() {
                 self.text(x0 + self.px(12.0), y0 + self.px(10.0 + 19.0 * n as f32), 14.0, 400, SANS, TEXT, line, x1 - x0 - self.px(24.0), 0);
             }
+        }
+    }
+
+    /// JuiceMarket's grid: the rows with an icon as tiles, `cols` a line
+    /// (icon, name, count), the chosen one in neon pink; the other rows
+    /// under them as a list.
+    fn grid(&mut self, page: &Page, cols: i32, top: i32) {
+        let w = self.w;
+        let margin = self.px(MARGIN) - self.px(8.0);
+        let gap = self.px(6.0);
+        let th = self.px(74.0);
+        let tw = (w - 2 * margin - gap * (cols - 1)) / cols;
+        let mut y = top + self.px(4.0);
+        let tiles: Vec<usize> = (0..page.rows.len()).filter(|&i| page.rows[i].kind == RowKind::Item && page.rows[i].icon.is_some()).collect();
+        for (n, &i) in tiles.iter().enumerate() {
+            let row = &page.rows[i];
+            let (c, r) = (n as i32 % cols, n as i32 / cols);
+            let (x0, y0) = (margin + c * (tw + gap), y + r * (th + gap));
+            let (x1, y1) = (x0 + tw, y0 + th);
+            let chosen = page.chosen == Some(i);
+            let rad = self.px(10.0) as f32;
+            if chosen {
+                self.round_rect(x0, y0, x1, y1, rad, CHOSEN_BG);
+                self.round_ring(x0, y0, x1, y1, rad, self.px(1.5) as f32, ACCENT);
+            } else {
+                self.round_ring(x0, y0, x1, y1, rad, self.px(1.5) as f32, CYAN);
+            }
+            let pad = self.px(10.0);
+            if let Some(icon) = row.icon {
+                self.text(x0 + pad, y0 + self.px(7.0), 20.0, 400, "Segoe UI Symbol", if chosen { SUN } else { ACCENT }, &icon.to_string(), tw - 2 * pad, 0);
+            }
+            self.shrink = 0.7;
+            self.text(x0 + pad, y0 + self.px(35.0), 14.0, 400, SANS, if row.disabled { DIM } else { TEXT }, &row.label, tw - 2 * pad, 0);
+            self.shrink = 0.78;
+            if let Some(d) = &row.detail {
+                self.text(x0 + pad, y0 + self.px(53.0), 11.5, 400, SANS, if chosen { 0xff9ad2 } else { INFO }, d, tw - 2 * pad, 0);
+            }
+        }
+        let lines = (tiles.len() as i32 + cols - 1) / cols;
+        y += lines * (th + gap) + self.px(4.0);
+        let x0 = self.px(MARGIN);
+        for (i, row) in page.rows.iter().enumerate() {
+            if tiles.contains(&i) {
+                continue;
+            }
+            let rh = self.row_height(row);
+            self.row(row, page.chosen == Some(i), x0, y, w - x0, y + rh);
+            y += rh;
+        }
+    }
+
+    /// JuiceMarket's item sheet: the photo, the big price, the chips, then
+    /// the rows: the first button filled pink (the main action), the other
+    /// buttons as quiet lines, texts in soft violet (four lines at most).
+    /// The page moves up when the chosen row would pass the key bar.
+    fn sheet(&mut self, page: &Page, top: i32) {
+        let (w, h) = (self.w, self.h);
+        let margin = self.px(MARGIN);
+        let bottom = h - self.px(if page.hints.is_some() { 30.0 } else { 10.0 });
+        let ph = self.px(120.0);
+        let photo = page.picture.as_ref().filter(|p| scaled(p, w as u32, ph as u32).is_some());
+        // The heights first, to keep the chosen row in view.
+        let price_h = if page.big_price.is_some() { self.px(32.0) } else { 0 };
+        let chips_h = if page.chips.is_empty() { 0 } else { self.px(28.0) };
+        let lead = if photo.is_some() { ph + self.px(5.0) } else { 0 } + self.px(8.0) + price_h + chips_h;
+        let heights: Vec<i32> = page.rows.iter().map(|r| self.sheet_height(r)).collect();
+        let mut off = 0;
+        if let Some(c) = page.chosen.filter(|&c| c < page.rows.len()) {
+            let row_bottom = top + lead + heights[..=c].iter().sum::<i32>();
+            off = (row_bottom - bottom).max(0);
+        }
+        self.clip = (top, bottom);
+        let mut y = top - off;
+        if let Some(path) = photo {
+            self.round_rect(0, y, w, y + ph, 0.0, BADGE);
+            self.picture(path, 0, y, w, y + ph, 0.0);
+            self.round_rect(0, y + ph, w, y + ph + self.px(5.0), 0.0, SUN);
+            y += ph + self.px(5.0);
+        }
+        y += self.px(8.0);
+        if let Some(price) = &page.big_price {
+            self.text(margin, y, 24.0, 400, SANS, SUN, price, w - 2 * margin, 0);
+            y += price_h;
+        }
+        if !page.chips.is_empty() {
+            let mut x = margin;
+            for chip in &page.chips {
+                let font = self.font(11.5, 400, SANS);
+                let cw = self.measure(font, chip) + self.px(12.0);
+                // SAFETY: the font made just above.
+                unsafe {
+                    let _ = DeleteObject(font.into());
+                }
+                let cw = cw.min(w - margin - x);
+                if cw < self.px(30.0) {
+                    break;
+                }
+                self.round_ring(x, y, x + cw, y + self.px(20.0), self.px(6.0) as f32, self.px(1.0) as f32, CYAN);
+                self.text(x + self.px(6.0), y + self.px(3.0), 11.5, 400, SANS, INFO, chip, cw - self.px(10.0), 0);
+                x += cw + self.px(6.0);
+            }
+            y += chips_h;
+        }
+        let main = page.rows.iter().position(|r| r.kind == RowKind::Button && !r.disabled);
+        for (i, row) in page.rows.iter().enumerate() {
+            let rh = heights[i];
+            let (x0, x1) = (margin - self.px(4.0), w - margin + self.px(4.0));
+            let chosen = page.chosen == Some(i);
+            match row.kind {
+                RowKind::Button => {
+                    let (by0, by1) = (y + self.px(3.0), y + rh - self.px(3.0));
+                    let rad = self.px(9.0) as f32;
+                    let big = Some(i) == main;
+                    let fg = if big {
+                        self.round_rect(x0, by0, x1, by1, rad, ACCENT);
+                        if chosen {
+                            self.round_ring(x0 - self.px(3.0), by0 - self.px(3.0), x1 + self.px(3.0), by1 + self.px(3.0), rad + self.px(3.0) as f32, self.px(1.5) as f32, TEXT);
+                        }
+                        ON_ACCENT
+                    } else if chosen {
+                        self.round_rect(x0, by0, x1, by1, rad, CHOSEN_BG);
+                        self.round_ring(x0, by0, x1, by1, rad, self.px(1.5) as f32, ACCENT);
+                        TEXT
+                    } else {
+                        self.round_ring(x0, by0, x1, by1, rad, self.px(1.5) as f32, FRAME);
+                        if row.disabled { DIM } else { SOFT }
+                    };
+                    let size = if big { 16.0 } else { 13.5 };
+                    let ty = (by0 + by1) / 2 - self.px(size * 0.62);
+                    let pad = self.px(12.0);
+                    let right = match &row.value {
+                        Some(v) => {
+                            let font = self.font(size, 400, SANS);
+                            let vw = self.measure(font, v);
+                            // SAFETY: the font made just above.
+                            unsafe {
+                                let _ = DeleteObject(font.into());
+                            }
+                            self.text(x1 - pad, ty, size, 400, SANS, if big { ON_ACCENT } else { SUN }, v, vw + 4, 2);
+                            x1 - pad - vw - self.px(10.0)
+                        }
+                        None => x1 - pad,
+                    };
+                    let align = if big && row.value.is_none() { 1 } else { 0 };
+                    let lx = if align == 1 { (x0 + x1) / 2 } else { x0 + pad };
+                    self.text(lx, ty, size, 400, SANS, fg, &row.label, (right - x0 - pad).max(self.px(40.0)), align);
+                }
+                RowKind::Note => {
+                    let mut ty = y + self.px(6.0);
+                    if !row.label.is_empty() {
+                        self.text(x0, ty, 12.0, 400, SANS, DIM, &row.label, x1 - x0, 0);
+                        ty += self.px(18.0);
+                    }
+                    for line in wrap_words(row.detail.as_deref().unwrap_or(""), 40).iter().take(4) {
+                        self.text(x0, ty, 12.5, 400, SANS, PITCH, line, x1 - x0, 0);
+                        ty += self.px(17.0);
+                    }
+                }
+                _ => self.row(row, chosen, margin, y, w - margin, y + rh),
+            }
+            y += rh;
+        }
+        self.clip = (0, h);
+    }
+
+    fn sheet_height(&self, row: &Row) -> i32 {
+        match row.kind {
+            RowKind::Button => self.px(42.0),
+            RowKind::Note => {
+                let lines = wrap_words(row.detail.as_deref().unwrap_or(""), 40).len().clamp(1, 4) as f32;
+                self.px(12.0 + 17.0 * lines + if row.label.is_empty() { 0.0 } else { 18.0 })
+            }
+            _ => self.row_height(row),
         }
     }
 
@@ -997,10 +1236,10 @@ impl Canvas {
                 // (dark text, label left, price right).
                 let (bx0, by0, bx1, by1) = (x0, y0 + self.px(5.0), x1, y1 - self.px(5.0));
                 let (fg, sub) = if chosen {
-                    self.round_rect(bx0, by0, bx1, by1, 0.0, ACCENT);
+                    self.round_rect(bx0, by0, bx1, by1, self.px(9.0) as f32, ACCENT);
                     (ON_ACCENT, ON_ACCENT)
                 } else {
-                    self.outline(bx0, by0, bx1, by1, self.px(1.0).max(1), 0xffffff, 0.35);
+                    self.round_ring(bx0, by0, bx1, by1, self.px(9.0) as f32, self.px(1.5) as f32, FRAME);
                     (if row.disabled { DIM } else { VALUE }, SOFT)
                 };
                 let pad = self.px(14.0);
@@ -1034,18 +1273,14 @@ impl Canvas {
         // A list row: hairline above, the square photo, the serif name, a
         // faint second line, the price right-aligned. The chosen row: a green
         // edge at the screen's left and its text in white over a faint tint.
-        self.hairline(x0, x1, y0);
+        // A framed card: a violet edge, the chosen one in neon pink over a
+        // dark rose fill (JuiceMarket's look).
+        let (cx0, cy0, cx1, cy1) = (x0 - self.px(8.0), y0 + self.px(3.0), x1 + self.px(8.0), y1 - self.px(3.0));
         if chosen {
-            // (Run 1088: a 5 % tint and a bar at the screen's very edge did
-            // not show on the phone in a game frame.)
-            let (cx0, cx1) = (x0 - self.px(12.0), x1 + self.px(8.0));
-            for yy in (y0 + 1)..y1 {
-                for x in cx0.max(0)..cx1.min(self.w) {
-                    self.blend(x, yy, 0xffffff, 0.10);
-                }
-            }
-            self.outline(cx0, y0 + 1, cx1, y1, self.px(1.0).max(1), 0xffffff, 0.55);
-            self.round_rect(cx0, y0 + 1, cx0 + self.px(4.0), y1, 0.0, ACCENT);
+            self.round_rect(cx0, cy0, cx1, cy1, self.px(8.0) as f32, CHOSEN_BG);
+            self.round_ring(cx0, cy0, cx1, cy1, self.px(8.0) as f32, self.px(1.5) as f32, ACCENT);
+        } else {
+            self.round_ring(cx0, cy0, cx1, cy1, self.px(8.0) as f32, self.px(1.5) as f32, FRAME);
         }
         let mut tx = x0;
         if let Some(path) = &row.thumb {
@@ -1058,11 +1293,17 @@ impl Canvas {
             tx += (y1 - y0) - 2 * self.px(7.0) + self.px(12.0);
         }
         let name_rgb = if row.disabled { DIM } else if chosen { TEXT } else { 0xd2d6dc };
-        let two = row.detail.is_some();
+        // A photo row with a price and no second line: the price under the
+        // name, in orange (JuiceMarket's list rows).
+        let under = row.thumb.is_some() && row.detail.is_none() && row.value.is_some();
+        let two = row.detail.is_some() || under;
         let ty = if two { y0 + self.px(9.0) } else { (y0 + y1) / 2 - self.px(12.0) };
         let mut right = x1;
-        if let Some(value) = &row.value {
-            right = self.value_right(x1, ty + self.px(2.0), 14.5, if chosen { TEXT } else { VALUE }, value);
+        if under {
+            let value = row.value.as_deref().unwrap_or("");
+            self.text(tx, y0 + self.px(31.0), 14.0, 400, SANS, SUN, value, (x1 - tx).max(self.px(40.0)), 0);
+        } else if let Some(value) = &row.value {
+            right = self.value_right(x1, ty + self.px(2.0), 14.5, SUN, value);
         } else if row.more {
             self.text(x1, (y0 + y1) / 2 - self.px(14.0), 22.0, 400, SANS, DIM, "\u{203a}", self.px(20.0), 2);
             right = x1 - self.px(18.0);
@@ -1202,10 +1443,10 @@ mod tests {
         let ship = Page {
             title: "Cruise ship".into(),
             back: true,
-            back_to: Some("Boats".into()),
+            back_to: Some("Bateaux".into()),
             kicker: Some("Listing 2 of 8 \u{b7} Boats".into()),
             money: Some("$974,478,359".into()),
-            footer: Some("PandaMart Private Clients. Discretion is included in the price.".into()),
+            footer: Some("JuiceMarket Clients privés. La discrétion est comprise dans le prix.".into()),
             picture: Some(pictures.join("vehicles").join("207709b7.png")),
             chosen: Some(2),
             rows: rows.clone(),
@@ -1218,15 +1459,15 @@ mod tests {
         let sub = Page {
             title: "Submersible".into(),
             back: true,
-            back_to: Some("Boats".into()),
+            back_to: Some("Bateaux".into()),
             kicker: Some("Listing 7 of 8 \u{b7} Boats".into()),
             money: Some("$974,478,359".into()),
-            footer: Some("PandaMart Private Clients. Discretion is included in the price.".into()),
+            footer: Some("JuiceMarket Clients privés. La discrétion est comprise dans le prix.".into()),
             no_picture: Some("No photograph on file.".into()),
             chosen: Some(1),
             rows: vec![
                 Row { detail: Some("The sea keeps no records. Neither do we. A boat. It parks in a free spot in one of your garages and shows in My Vehicles at once.".into()), ..Row::of(RowKind::Note, None, "") },
-                Row { value: Some("$5,250,000".into()), ..Row::of(RowKind::Button, None, "Buy") },
+                Row { value: Some("$5,250,000".into()), ..Row::of(RowKind::Button, None, "Acheter") },
             ],
             notice: Some("Not enough money. You are $25,865,316 short.".into()),
             notice_refused: true,
@@ -1236,20 +1477,20 @@ mod tests {
         write_png(&out.join("broker-nophoto-refused.png"), 512, 1024, &px);
         // A tab with one group: its photo and the tab's line.
         let tab = Page {
-            title: "PandaMart".into(),
+            title: "JuiceMarket".into(),
             title_mark: true,
             back: true,
             back_to: Some("Phone".into()),
             kicker: Some("Private Clients".into()),
             money: Some("$976,846,268".into()),
-            footer: Some("PandaMart Private Clients. Discretion is included in the price.".into()),
-            tabs: ["Vehicles", "Homes", "Businesses", "Drugs", "Bribes", "Guards"].iter().map(|s| s.to_string()).collect(),
+            footer: Some("JuiceMarket Clients privés. La discrétion est comprise dans le prix.".into()),
+            tabs: ["Véhicules", "Maisons", "Entreprises", "Drogue", "Pots-de-vin", "Gardes"].iter().map(|s| s.to_string()).collect(),
             tab: 2,
             picture: Some(pictures.join("buildings").join("5c9c70e7.png")),
             chosen: Some(0),
             rows: vec![
-                Row { detail: Some("7 listed. Every one of them legitimate.".into()), more: true, thumb: Some(pictures.join("buildings").join("5c9c70e7.png")), ..Row::item(None, "Businesses") },
-                Row { detail: Some("Premises with steady takings. Hold Y at the door of one you own to collect them. Owning one opens the Drugs tab.".into()), ..Row::of(RowKind::Note, None, "") },
+                Row { detail: Some("7 listed. Every one of them legitimate.".into()), more: true, thumb: Some(pictures.join("buildings").join("5c9c70e7.png")), ..Row::item(None, "Entreprises") },
+                Row { detail: Some("Des commerces aux recettes régulières. Maintiens Y devant la porte d'un commerce à toi pour les récupérer. En posséder un ouvre l'onglet Drogue.".into()), ..Row::of(RowKind::Note, None, "") },
             ],
             ..Page::default()
         };
@@ -1259,18 +1500,18 @@ mod tests {
         let home = Page {
             title: "Watson Bay House".into(),
             back: true,
-            back_to: Some("Homes".into()),
+            back_to: Some("Maisons".into()),
             kicker: Some("Listing 9 of 9 \u{b7} Homes".into()),
             money: Some("$976,846,268".into()),
-            footer: Some("PandaMart Private Clients. Discretion is included in the price.".into()),
+            footer: Some("JuiceMarket Clients privés. La discrétion est comprise dans le prix.".into()),
             picture: Some(pictures.join("buildings").join("85e736e9.png")),
             picture2: Some(pictures.join("buildings").join("85e736e9-inside.png")),
             chosen: Some(3),
             rows: vec![
                 Row { detail: Some("A quiet street. It stays quiet. A home with its own map blip. Hold Y at its door to go in. This home is yours.".into()), ..Row::of(RowKind::Note, None, "") },
                 Row { value: Some("Unavailable for comment".into()), ..Row::of(RowKind::State, None, "Previous owner") },
-                Row::of(RowKind::Button, None, "Make it your main home"),
-                Row { value: Some("2 of 3 installed".into()), ..Row::of(RowKind::Button, None, "Customize") },
+                Row::of(RowKind::Button, None, "En faire ta résidence principale"),
+                Row { value: Some("2 of 3 installed".into()), ..Row::of(RowKind::Button, None, "Aménager") },
             ],
             ..Page::default()
         };
@@ -1284,18 +1525,18 @@ mod tests {
         let Some(out) = std::env::var_os("LARP_PHONE_PAGE_OUT") else { return };
         let out = std::path::PathBuf::from(out);
         let pictures = std::env::var_os("LARP_SHOP_PICTURES").map(std::path::PathBuf::from).unwrap_or_default();
-        let groups = [("Cars", '\u{1F697}', 98), ("Motorcycles & bicycles", '\u{1F3CD}', 16), ("Boats", '\u{1F6A4}', 5), ("Garages", '\u{1F17F}', 21), ("Homes", '\u{1F3E0}', 9)];
+        let groups = [("Voitures", '\u{1F697}', 98), ("Motos et vélos", '\u{1F3CD}', 16), ("Bateaux", '\u{1F6A4}', 5), ("Garages", '\u{1F17F}', 21), ("Maisons", '\u{1F3E0}', 9)];
         let mut rows: Vec<Row> = groups.iter().map(|(n, i, c)| Row { detail: Some(format!("{c} for sale")), more: true, ..Row::item(Some(*i), *n) }).collect();
-        rows.push(Row { detail: Some("A changes it".into()), value: Some("Game's price".into()), ..Row::item(Some('\u{1F4B0}'), "Price") });
-        let home = Page { title: "PandaMart".into(), title_mark: true, back: true, chosen: Some(1), money: Some("$1,234,567".into()), rows, ..Page::default() };
+        rows.push(Row { detail: Some("A changes it".into()), value: Some("Game's price".into()), ..Row::item(Some('\u{1F4B0}'), "Prix") });
+        let home = Page { title: "JuiceMarket".into(), back: true, chosen: Some(1), money: Some("1 234 567 $".into()), hints: Some("A Ouvrir · B Fermer".into()), rows, ..Page::default() };
         let cars = ["Banshee", "Buffalo", "Carbonizzare", "Cheetah Classic", "Comet S2", "Coquette", "Dominator", "Elegy", "Emerus", "Sultan", "Tempesta"];
         let list = Page {
-            title: "Cars".into(),
+            title: "Voitures".into(),
             back: true,
             chosen: Some(9),
-            rows: cars.iter().enumerate().map(|(i, c)| Row { value: Some(format!("${},{:03}", 5 + i * 3, (i * 250) % 1000)), tag: (i == 3).then(|| "Owned".to_owned()), thumb: Some(pictures.join("vehicles").join(["207709b7.png", "66a60ae5.png", "10b20896.png"][i % 3])), ..Row::item(None, *c) }).collect(),
-            money: Some("$1,234,567".into()),
-            footer: Some("10 / 98".into()),
+            rows: cars.iter().enumerate().map(|(i, c)| Row { value: Some(format!("{} {:03} $", 5 + i * 3, (i * 250) % 1000)), tag: (i == 3).then(|| "Possédé".to_owned()), thumb: Some(pictures.join("vehicles").join(["207709b7.png", "66a60ae5.png", "10b20896.png"][i % 3])), ..Row::item(None, *c) }).collect(),
+            money: Some("1 234 567 $".into()),
+            hints: Some("A Voir · B Retour · LB/RB Rayon".into()),
             ..Page::default()
         };
         let item = Page {
@@ -1303,9 +1544,9 @@ mod tests {
             back: true,
             chosen: Some(1),
             rows: vec![
-                Row { detail: Some("Car. Parked in a free spot of a garage you own; it is in My Vehicles at once and can be requested.".into()), value: Some("$5,400".into()), ..Row::of(RowKind::Note, None, "Cars") },
+                Row { detail: Some("Car. Parked in a free spot of a garage you own; it is in My Vehicles at once and can be requested.".into()), value: Some("$5,400".into()), ..Row::of(RowKind::Note, None, "Voitures") },
                 Row { tag: None, ..Row::of(RowKind::Button, Some('\u{2714}'), "Buy for $5,400") },
-                Row { value: Some("12/40".into()), fill: 0.3, ..Row::of(RowKind::Bar, None, "Supplies") },
+                Row { value: Some("12/40".into()), fill: 0.3, ..Row::of(RowKind::Bar, None, "Fournitures") },
                 Row { disabled: true, ..Row::of(RowKind::Button, Some('\u{2714}'), "Staff: bought") },
             ],
             picture: Some(pictures.join("vehicles").join("207709b7.png")),
@@ -1317,8 +1558,8 @@ mod tests {
             back: true,
             chosen: Some(1),
             rows: vec![
-                Row { detail: Some("A home of your own: its blip shows on the map; hold Y at its door to go in. This home is yours. Garage spots: 1, vehicles parked: 0.".into()), value: Some("Owned".into()), ..Row::of(RowKind::Note, None, "Homes") },
-                Row { disabled: true, ..Row::of(RowKind::Button, Some('\u{2022}'), "Owned") },
+                Row { detail: Some("A home of your own: its blip shows on the map; hold Y at its door to go in. This home is yours. Garage spots: 1, vehicles parked: 0.".into()), value: Some("Possédé".into()), ..Row::of(RowKind::Note, None, "Maisons") },
+                Row { disabled: true, ..Row::of(RowKind::Button, Some('\u{2022}'), "Possédé") },
             ],
             picture: Some(pictures.join("buildings").join("85e736e9.png")),
             picture2: Some(pictures.join("buildings").join("85e736e9-inside.png")),
@@ -1327,17 +1568,45 @@ mod tests {
         };
         let px = draw(&home2, 512, 1024);
         write_png(&out.join("page-home2.png"), 512, 1024, &px);
+        // JuiceMarket: the grid home and an item sheet.
+        let tiles = [('\u{1F697}', "Véhicules", "214"), ('\u{1F3E0}', "Maisons", "9"), ('\u{1F3EA}', "Entreprises", "12"), ('\u{1F33F}', "Drogue", "4"), ('\u{1F6E1}', "Pots-de-vin", "3"), ('\u{1F465}', "Gardes", "6")];
+        let mut rows: Vec<Row> = tiles.iter().map(|(i, n, c)| Row { detail: Some((*c).into()), ..Row::item(Some(*i), *n) }).collect();
+        rows.push(Row { value: Some("Du jeu".into()), ..Row::item(None, "Prix") });
+        let grid = Page { title: "JuiceMarket".into(), back: true, back_to: Some("Téléphone".into()), chosen: Some(1), money: Some("977 210 268 $".into()), hints: Some("A Ouvrir · B Fermer".into()), layout: Layout::Grid { cols: 2 }, rows, ..Page::default() };
+        let px = draw(&grid, 512, 1024);
+        write_png(&out.join("jm-grid.png"), 512, 1024, &px);
+        let sheet = Page {
+            title: "Key Lento House".into(),
+            back: true,
+            back_to: Some("Maisons".into()),
+            picture: Some(pictures.join("buildings").join("2bfc1c7d.png")),
+            big_price: Some("350 000 $".into()),
+            chips: vec!["3 500 $ / jour".into(), "Places de garage : 2".into()],
+            rows: vec![
+                Row::of(RowKind::Button, None, "Acheter"),
+                Row::of(RowKind::Button, None, "Aménager"),
+                Row::of(RowKind::Button, None, "Voir l'intérieur"),
+                Row { detail: Some("Une maison avec son icône sur la carte. Maintiens Y devant sa porte pour entrer.".into()), ..Row::of(RowKind::Note, None, "") },
+            ],
+            chosen: Some(0),
+            money: Some("977 210 268 $".into()),
+            hints: Some("A Acheter · B Retour".into()),
+            layout: Layout::Sheet,
+            ..Page::default()
+        };
+        let px = draw(&sheet, 512, 1024);
+        write_png(&out.join("jm-sheet.png"), 512, 1024, &px);
         // A home's Customize page (shoppacks.rs): packs with their text.
         let packs = Page {
             title: "Customize: Vice Seven Condo".into(),
             back: true,
             chosen: Some(1),
             rows: vec![
-                Row { detail: Some("Add to Vice Seven Condo. What you buy is in place at once if you are inside, and stays with the home.".into()), value: Some("2 of 4 installed".into()), ..Row::of(RowKind::Note, None, "Homes") },
+                Row { detail: Some("Add to Vice Seven Condo. What you buy is in place at once if you are inside, and stays with the home.".into()), value: Some("2 of 4 installed".into()), ..Row::of(RowKind::Note, None, "Maisons") },
                 Row { value: Some("$2,500".into()), detail: Some("A shower. Hold Y in it to get clean: 20 minutes pass.".into()), ..Row::of(RowKind::Button, None, "Buy shower") },
                 Row { value: Some("$6,000".into()), detail: Some("A treadmill. Press Y at it to run. It takes the kettlebell's corner: buying it takes the kettlebell out.".into()), ..Row::of(RowKind::Button, None, "Buy treadmill") },
-                Row { value: Some("Installed".into()), ..Row::of(RowKind::State, None, "Kettlebell") },
-                Row { value: Some("Installed".into()), ..Row::of(RowKind::State, None, "25 lb kettlebell") },
+                Row { value: Some("Installé".into()), ..Row::of(RowKind::State, None, "Kettlebell") },
+                Row { value: Some("Installé".into()), ..Row::of(RowKind::State, None, "25 lb kettlebell") },
             ],
             picture: Some(pictures.join("buildings").join("5c9c70e7.png")),
             money: Some("$1,234,567".into()),

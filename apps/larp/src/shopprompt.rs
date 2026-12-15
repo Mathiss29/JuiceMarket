@@ -36,9 +36,11 @@ pub(crate) enum Source {
     Lot = 8,
     Ride = 9,
     Chauffeur = 10,
+    /// A rented home's rent at its door (homerent.rs, JuiceMarket).
+    Rent = 11,
 }
 
-const SOURCES: [Source; 11] = [Source::Door, Source::Business, Source::Empire, Source::Home, Source::Stash, Source::Yacht, Source::Guards, Source::Bribes, Source::Lot, Source::Ride, Source::Chauffeur];
+const SOURCES: [Source; 12] = [Source::Door, Source::Business, Source::Empire, Source::Home, Source::Stash, Source::Yacht, Source::Guards, Source::Bribes, Source::Lot, Source::Ride, Source::Chauffeur, Source::Rent];
 
 /// An offer older than this is no longer shown (each source offers every
 /// 100-150 ms while it runs).

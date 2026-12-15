@@ -11,9 +11,9 @@
 //! A child of business.rs (it reads the businesses' own state). The flags are
 //! atomics, read without a lock by business.rs and shopempire.rs on their own
 //! threads, so no lock order is added. On an owned business's or operation's
-//! page an "Upgrades" button (a catalogue row whose parent is that page)
+//! page an "Améliorations" button (a catalogue row whose parent is that page)
 //! opens the upgrades page: each upgrade a row with its line of text and
-//! price, "Installed" once bought; tier 2 shows "Buy <tier 1> first" until
+//! price, "Installé" once bought; tier 2 shows "Buy <tier 1> first" until
 //! tier 1 is owned. Bought through shopmoney (an exact charge); kept per save
 //! by modsave under its own tag `u` (`u b <business key> <bits>`, `u o <op>
 //! <bits>`), so the `b` and `e` lines keep their old form and older builds
@@ -44,19 +44,19 @@ struct BizUps {
 }
 
 const BIZ_UPS: [BizUps; 7] = [
-    BizUps { key: joaat(b"larp_business_bump_and_grind_coffee"), tiers: [("Longer opening hours", "Opens two hours longer.", K::UP_BUMP_1), ("Pastry counter", "Sells pastries with the coffee.", K::UP_BUMP_2)], safe: K::UP_BUMP_SAFE },
-    BizUps { key: joaat(b"larp_business_ron_car_wash_salton"), tiers: [("Second wash bay", "Washes two cars at once.", K::UP_WASH_1), ("Detailing service", "Cleans cars inside as well.", K::UP_WASH_2)], safe: K::UP_WASH_SAFE },
-    BizUps { key: joaat(b"larp_business_riverbank_waterside_bar"), tiers: [("Terrace seating", "Tables on the waterside terrace.", K::UP_RIVERBANK_1), ("Happy hour", "Cheap drinks at six, more guests all night.", K::UP_RIVERBANK_2)], safe: K::UP_RIVERBANK_SAFE },
-    BizUps { key: joaat(b"larp_business_the_rusty_anchor"), tiers: [("Live music nights", "A band on Friday and Saturday.", K::UP_ANCHOR_1), ("Seafood kitchen", "Serves food from the catch.", K::UP_ANCHOR_2)], safe: K::UP_ANCHOR_SAFE },
-    BizUps { key: joaat(b"larp_business_vice_auto_customs"), tiers: [("Second lift", "Works on two cars at once.", K::UP_CUSTOMS_1), ("Paint booth", "Paints cars in house.", K::UP_CUSTOMS_2)], safe: K::UP_CUSTOMS_SAFE },
-    BizUps { key: joaat(b"larp_business_the_vault"), tiers: [("Guest DJs", "A known DJ every weekend.", K::UP_VAULT_1), ("VIP tables", "Bottle service at reserved tables.", K::UP_VAULT_2)], safe: K::UP_VAULT_SAFE },
-    BizUps { key: joaat(b"larp_business_delights_cabaret"), tiers: [("Second stage", "A second stage in the back room.", K::UP_CABARET_1), ("Champagne room", "A private room for big spenders.", K::UP_CABARET_2)], safe: K::UP_CABARET_SAFE },
+    BizUps { key: joaat(b"larp_business_bump_and_grind_coffee"), tiers: [("Horaires prolongés", "Ouvre deux heures de plus.", K::UP_BUMP_1), ("Comptoir à pâtisseries", "Vend des pâtisseries avec le café.", K::UP_BUMP_2)], safe: K::UP_BUMP_SAFE },
+    BizUps { key: joaat(b"larp_business_ron_car_wash_salton"), tiers: [("Deuxième baie de lavage", "Lave deux voitures à la fois.", K::UP_WASH_1), ("Nettoyage intérieur", "Nettoie aussi l'intérieur des voitures.", K::UP_WASH_2)], safe: K::UP_WASH_SAFE },
+    BizUps { key: joaat(b"larp_business_riverbank_waterside_bar"), tiers: [("Terrasse", "Des tables sur la terrasse au bord de l'eau.", K::UP_RIVERBANK_1), ("Happy hour", "Verres à prix doux à 18 h, plus de clients toute la nuit.", K::UP_RIVERBANK_2)], safe: K::UP_RIVERBANK_SAFE },
+    BizUps { key: joaat(b"larp_business_the_rusty_anchor"), tiers: [("Soirées concert", "Un groupe le vendredi et le samedi.", K::UP_ANCHOR_1), ("Cuisine de la mer", "Sert les produits de la pêche.", K::UP_ANCHOR_2)], safe: K::UP_ANCHOR_SAFE },
+    BizUps { key: joaat(b"larp_business_vice_auto_customs"), tiers: [("Deuxième pont élévateur", "Travaille sur deux voitures à la fois.", K::UP_CUSTOMS_1), ("Cabine de peinture", "Peint les voitures sur place.", K::UP_CUSTOMS_2)], safe: K::UP_CUSTOMS_SAFE },
+    BizUps { key: joaat(b"larp_business_the_vault"), tiers: [("DJ invités", "Un DJ connu chaque week-end.", K::UP_VAULT_1), ("Tables VIP", "Service bouteille aux tables réservées.", K::UP_VAULT_2)], safe: K::UP_VAULT_SAFE },
+    BizUps { key: joaat(b"larp_business_delights_cabaret"), tiers: [("Deuxième scène", "Une deuxième scène dans l'arrière-salle.", K::UP_CABARET_1), ("Salon champagne", "Un salon privé pour les gros clients.", K::UP_CABARET_2)], safe: K::UP_CABARET_SAFE },
 ];
 
-const SAFE_NAME: &str = "Night safe";
+const SAFE_NAME: &str = "Coffre de nuit";
 /// "Your takings wait up to four days instead of two." (shopconfig's days).
 fn safe_text() -> String {
-    format!("Your takings wait up to {} instead of {}.", super::wait_days_text(cap_days_with(B_SAFE)), cfg::word(super::cap_days()))
+    format!("Tes recettes attendent jusqu'à {} au lieu de {}.", super::wait_days_text(cap_days_with(B_SAFE)), cfg::word(super::cap_days()))
 }
 
 /// An operation's upgrades' prices (bulk supplier, premium product, bigger
@@ -69,7 +69,7 @@ const OP_UPS: [(&str, [K; 3]); 5] = [
     ("Palmer Fishing Dock", [K::UP_DOCK_BULK, K::UP_DOCK_PREMIUM, K::UP_DOCK_STOCKROOM]),
 ];
 
-const OP_NAMES: [&str; 3] = ["Bulk supplier", "Premium product", "Bigger stockroom"];
+const OP_NAMES: [&str; 3] = ["Fournisseur en gros", "Produit premium", "Réserve agrandie"];
 
 /// Flag bits: a business's tier 1, tier 2, night safe; an operation's bulk
 /// supplier, premium product, bigger stockroom.
@@ -152,7 +152,7 @@ pub(crate) fn stock_scale(op: &Op) -> f32 {
 
 // ---------------------------------------------------------------------------
 // Catalogue keys: 0x5550_0000 | (0x8000 for an operation) | index << 8 |
-// upgrade 0-2, or 0xff for the page's "Upgrades" row (the shop's other
+// upgrade 0-2, or 0xff for the page's "Améliorations" row (the shop's other
 // ranges: 0x4247_0000 bodyguards, 0x5041_0000 packs, 0x5052_5600 privacy,
 // 0x5354_4100 stash, 0xe3e0_0000 the empire).
 
@@ -226,7 +226,7 @@ fn upgrade(row: Row) -> Option<(String, String, u32, u8)> {
                 0 | 1 => {
                     let (name, what, price) = ups.tiers[u];
                     let bits = if u == 0 { B_TIER1 } else { B_TIER1 | B_TIER2 };
-                    Some((name.to_owned(), format!("{what} Takings rise to {} a day.", money(i64::from(per_day_with(base, bits)))), cfg::money(price), if u == 0 { B_TIER1 } else { B_TIER2 }))
+                    Some((name.to_owned(), format!("{what} Les recettes passent à {} par jour.", money(i64::from(per_day_with(base, bits)))), cfg::money(price), if u == 0 { B_TIER1 } else { B_TIER2 }))
                 }
                 _ => Some((SAFE_NAME.to_owned(), safe_text(), cfg::money(ups.safe), B_SAFE)),
             }
@@ -235,12 +235,12 @@ fn upgrade(row: Row) -> Option<(String, String, u32, u8)> {
             let op = OPS.get(i)?;
             let price = op_prices(i)?[u];
             let text = match u {
-                0 => format!("Supplies cost {} each, not {}.", money(supply_cost_with(op.supply_cost(), O_BULK)), money(op.supply_cost())),
-                1 => format!("Buyers pay {} a {}, not {}, before the distance bonus.", money(unit_with(op.unit(), O_PREMIUM)), op.one, money(op.unit())),
+                0 => format!("Les fournitures coûtent {} pièce au lieu de {}.", money(supply_cost_with(op.supply_cost(), O_BULK)), money(op.supply_cost())),
+                1 => format!("Les acheteurs paient {} l'unité ({}) au lieu de {}, avant le bonus de distance.", money(unit_with(op.unit(), O_PREMIUM)), op.one, money(op.unit())),
                 _ => {
                     let room = (op.cap() as f32 * stock_scale_with(O_STOCKROOM)) as u32;
                     let supplies = (op.supply_cap() as f32 * stock_scale_with(O_STOCKROOM)) as u32;
-                    format!("Holds {room} {} and {supplies} supplies.", op.product)
+                    format!("Contient {room} {} et {supplies} fournitures.", op.product)
                 }
             };
             Some((OP_NAMES[u].to_owned(), text, price, [O_BULK, O_PREMIUM, O_STOCKROOM][u]))
@@ -258,7 +258,7 @@ fn place(row: Row) -> (u32, &'static str) {
 }
 
 /// A name inside a sentence: its first letter small unless the first word is
-/// all capitals ("VIP tables", "DJs" stay).
+/// all capitals ("Tables VIP", "DJs" stay).
 fn lower(name: &str) -> String {
     let first = name.split(' ').next().unwrap_or("");
     if first.len() > 1 && first.chars().filter(char::is_ascii_alphabetic).all(|c| c.is_ascii_uppercase()) {
@@ -274,14 +274,14 @@ pub(crate) fn rows() -> Vec<menu::Entry> {
     let mut v = Vec::new();
     let mut add = |row: Row| {
         let (_, place) = place(row);
-        v.push(menu::Entry { key: key_of(row), name: format!("  {place}: upgrades") });
+        v.push(menu::Entry { key: key_of(row), name: format!("  {place} : améliorations") });
         for u in 0..3 {
             let r = match row {
                 Row::Biz(i, _) => Row::Biz(i, Some(u)),
                 Row::Op(i, _) => Row::Op(i, Some(u)),
             };
             if let Some((name, _, price, _)) = upgrade(r) {
-                v.push(menu::Entry { key: key_of(r), name: format!("  {place}: {} {}", lower(&name), money(i64::from(price))) });
+                v.push(menu::Entry { key: key_of(r), name: format!("  {place} : {} {}", lower(&name), money(i64::from(price))) });
             }
         }
     };
@@ -302,7 +302,7 @@ pub(crate) fn detail(key: u32) -> Option<(u32, String, String, bool)> {
     let (page, place) = place(row);
     let empire = matches!(row, Row::Op(..));
     match row {
-        Row::Biz(_, None) | Row::Op(_, None) => Some((page, "Upgrades".to_owned(), format!("Upgrades for {place}. What you buy works at once and stays with it."), empire)),
+        Row::Biz(_, None) | Row::Op(_, None) => Some((page, "Améliorations".to_owned(), format!("Améliorations pour {place}. Ce que tu achètes fonctionne tout de suite et reste avec le lieu."), empire)),
         _ => {
             let (name, text, _, _) = upgrade(row)?;
             Some((key_of(match row {
@@ -338,7 +338,7 @@ fn bits(row: Row) -> u8 {
 fn blocked(row: Row) -> Option<String> {
     if let Row::Biz(i, Some(1)) = row {
         if bits(row) & B_TIER1 == 0 {
-            return biz_ups(i).map(|u| format!("Buy {} first", lower(u.tiers[0].0)));
+            return biz_ups(i).map(|u| format!("Achète d'abord {}", lower(u.tiers[0].0)));
         }
     }
     None
@@ -380,18 +380,18 @@ pub(crate) fn live() -> (Vec<(u32, menu::Live)>, Vec<u32>) {
             Row::Biz(i, None) => {
                 // Why tier 2 cannot be bought yet: a line on the Upgrades page
                 // (run 711: in the row's own label it was cut with "...").
-                let lines = blocked(Row::Biz(i, Some(1))).and_then(|_| biz_ups(i)).map(|u| vec![format!("The {} needs the {} first.", lower(u.tiers[1].0), lower(u.tiers[0].0))]).unwrap_or_default();
-                menu::Live { button: Some("Upgrades".into()), price: Some(format!("{} of 3 installed", have.count_ones())), lines, ..Default::default() }
+                let lines = blocked(Row::Biz(i, Some(1))).and_then(|_| biz_ups(i)).map(|u| vec![format!("« {} » nécessite d'abord « {} ».", lower(u.tiers[1].0), lower(u.tiers[0].0))]).unwrap_or_default();
+                menu::Live { button: Some("Améliorations".into()), price: Some(format!("{} sur 3 installées", have.count_ones())), lines, ..Default::default() }
             }
-            Row::Op(_, None) => menu::Live { button: Some("Upgrades".into()), price: Some(format!("{} of 3 installed", have.count_ones())), ..Default::default() },
+            Row::Op(_, None) => menu::Live { button: Some("Améliorations".into()), price: Some(format!("{} sur 3 installées", have.count_ones())), ..Default::default() },
             _ => {
                 let Some((name, _, price, bit)) = upgrade(row) else { continue };
                 if have & bit != 0 {
-                    menu::Live { button: Some(name), tag: Some("Installed".into()), disabled: true, ..Default::default() }
+                    menu::Live { button: Some(name), tag: Some("Installé".into()), disabled: true, ..Default::default() }
                 } else if blocked(row).is_some() {
                     menu::Live { button: Some(name), tag: Some(money(i64::from(price))), disabled: true, ..Default::default() }
                 } else {
-                    menu::Live { button: Some(format!("Buy {}", lower(&name))), price: Some(money(i64::from(price))), ..Default::default() }
+                    menu::Live { button: Some(format!("Acheter {}", lower(&name))), price: Some(money(i64::from(price))), ..Default::default() }
                 }
             }
         };
@@ -404,7 +404,7 @@ pub(crate) fn live() -> (Vec<(u32, menu::Live)>, Vec<u32>) {
 /// (run 710: with none, the line only said the description's figures again).
 pub(crate) fn earns_line(key: u32) -> Option<String> {
     let i = super::BUSINESSES.iter().position(|b| b.key == key)?;
-    (biz_bits(i) != 0).then(|| format!("With its upgrades it earns {} a day. Takings wait up to {} days.", money(i64::from(per_day(i))), cap_days(i)))
+    (biz_bits(i) != 0).then(|| format!("Avec ses améliorations, il rapporte {} par jour. Les recettes attendent jusqu'à {} jours.", money(i64::from(per_day(i))), cap_days(i)))
 }
 
 /// For an Upgrades row (a page of its own): the page it hangs on (the
@@ -420,7 +420,7 @@ pub(crate) fn page_of(key: u32) -> Option<u32> {
 pub(crate) fn op_line(i: usize) -> Option<String> {
     let op = OPS.get(i)?;
     let b = OPF.get(i).map_or(0, |a| a.load(Ordering::Relaxed));
-    (b & (O_BULK | O_PREMIUM) != 0).then(|| format!("Supplies cost {} each. Buyers pay {} a {} before the distance bonus.", money(supply_cost(op)), money(unit(op)), op.one))
+    (b & (O_BULK | O_PREMIUM) != 0).then(|| format!("Les fournitures coûtent {} pièce. Les acheteurs paient {} l'unité ({}) avant le bonus de distance.", money(supply_cost(op)), money(unit(op)), op.one))
 }
 
 // ---------------------------------------------------------------------------
@@ -468,18 +468,18 @@ pub(crate) fn ask(key: u32) {
                     Row::Biz(i, _) => Row::Biz(i, Some(u)),
                     Row::Op(i, _) => Row::Op(i, Some(u)),
                 };
-                upgrade(r).map(|(n, _, p, b)| if bits(r) & b != 0 { format!("{} installed", lower(&n)) } else { format!("{} {}", lower(&n), money(i64::from(p))) })
+                upgrade(r).map(|(n, _, p, b)| if bits(r) & b != 0 { format!("{} installé", lower(&n)) } else { format!("{} {}", lower(&n), money(i64::from(p))) })
             })
             .collect();
-        menu::status(format!("{place}: {}.", list.join(", ")));
+        menu::status(format!("{place} : {}.", list.join(", ")));
         return;
     };
     let text = if !owned_kept(row) {
-        Some(format!("Buy {place} first."))
+        Some(format!("Achète d'abord {place}."))
     } else if bits(row) & bit != 0 {
-        Some(format!("{place} already has the {}.", lower(&name)))
+        Some(format!("{place} a déjà « {} ».", lower(&name)))
     } else {
-        blocked(row).map(|why| format!("Not bought. {why}."))
+        blocked(row).map(|why| format!("Non acheté. {why}."))
     };
     if let Some(t) = text {
         menu::status(t);
@@ -487,11 +487,11 @@ pub(crate) fn ask(key: u32) {
     }
     let mut s = STATE.lock().unwrap_or_else(|e| e.into_inner());
     if s.asked.is_some() || s.job.is_some() {
-        menu::status("Another purchase is in progress. Try again in a moment.");
+        menu::status("Un autre achat est en cours. Réessaie dans un instant.");
         return;
     }
     s.asked = Some(key);
-    menu::status(format!("Paying {} for the {} at {place}.", money(i64::from(price)), lower(&name)));
+    menu::status(format!("Paiement de {} pour « {} » ({place}).", money(i64::from(price)), lower(&name)));
 }
 
 const INVENTORY_ID_FROM_PED: crate::modaddr::Addr = crate::modaddr::Addr(0x3e8_a2d0);
@@ -525,7 +525,7 @@ pub(crate) unsafe fn tick(image: usize, original: usize) {
         let Some((name, _, price, _)) = upgrade(row) else { return };
         if menu::free() {
             set(row, true);
-            menu::status(format!("Added the {} for free.", lower(&name)));
+            menu::status(format!("« {} » ajouté gratuitement.", lower(&name)));
             return;
         }
         // SAFETY: by contract; a native with no argument, then one with the ped.
@@ -536,7 +536,7 @@ pub(crate) unsafe fn tick(image: usize, original: usize) {
         // SAFETY: by contract.
         match unsafe { crate::shopmoney::start(image, inventory, Ask::Charge(price), "an upgrade") } {
             Ok(t) => s.job = Some((t, key, price)),
-            Err(e) => menu::status(format!("The {} not bought. {e}", lower(&name))),
+            Err(e) => menu::status(format!("« {} » non acheté. {e}", lower(&name))),
         }
         return;
     }
@@ -548,12 +548,12 @@ pub(crate) unsafe fn tick(image: usize, original: usize) {
     let (_, place) = place(row);
     if !o.charged() {
         tracing::warn!("upgrades: {name} for {place} not charged: {o:?}");
-        menu::status(format!("The {} not bought. {}.", lower(&name), o.why()));
+        menu::status(format!("« {} » non acheté. {}.", lower(&name), o.why()));
         return;
     }
     set(row, true);
     tracing::info!("upgrades: {name} bought for {place} for {} (cash {} -> {})", money(i64::from(price)), money(o.before), money(o.after));
-    menu::status(format!("Bought the {} for {place} for {}. {text}", lower(&name), money(i64::from(price))));
+    menu::status(format!("« {} » acheté pour {place} ({}). {text}", lower(&name), money(i64::from(price))));
 }
 
 fn set(row: Row, on: bool) {
@@ -717,15 +717,15 @@ mod tests {
         // Tier 2 belongs to the Upgrades page, which belongs to the business.
         let k = key_of(Row::Biz(0, Some(1)));
         let (page, name, text, emp) = detail(k).unwrap();
-        assert_eq!((page, name.as_str(), emp), (key_of(Row::Biz(0, None)), "Pastry counter", false));
+        assert_eq!((page, name.as_str(), emp), (key_of(Row::Biz(0, None)), "Comptoir à pâtisseries", false));
         assert_eq!(text, "Sells pastries with the coffee. Takings rise to $1,350 a day.");
         assert_eq!(detail(key_of(Row::Biz(0, None))).unwrap().0, crate::business::BUSINESSES[0].key);
         assert_eq!(detail(key_of(Row::Op(0, None))).unwrap().0, op_page(0));
         assert_eq!(upgrade(Row::Op(0, Some(0))).unwrap().1, "Supplies cost $48 each, not $60.");
         assert_eq!(upgrade(Row::Op(0, Some(1))).unwrap().1, "Buyers pay $275 a pill, not $250, before the distance bonus.");
         assert_eq!(upgrade(Row::Op(0, Some(2))).unwrap().1, "Holds 50 pills and 50 supplies.");
-        assert_eq!(lower("VIP tables"), "VIP tables");
-        assert_eq!(lower("Guest DJs"), "guest DJs");
+        assert_eq!(lower("Tables VIP"), "Tables VIP");
+        assert_eq!(lower("DJ invités"), "guest DJs");
         for e in rows() {
             let d = detail(e.key).unwrap();
             for t in [&d.1, &d.2] {

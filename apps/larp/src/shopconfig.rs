@@ -20,7 +20,7 @@ use std::path::PathBuf;
 use std::sync::OnceLock;
 
 /// The file's name, beside larp.exe.
-pub(crate) const FILE_NAME: &str = "pandamart.ini";
+pub(crate) const FILE_NAME: &str = "juicemarket.ini";
 
 /// Highest price of anything: one charge is a u32 of dollars plus the $1
 /// the title gives back (shopmoney.rs), and a normal save's bank holds about
@@ -57,29 +57,30 @@ macro_rules! tunables {
 
 /// The sections in the file's order, with the lines above their keys.
 pub(crate) const SECTIONS: &[(&str, &str)] = &[
-    ("vehicles", "Vehicles. The game's own vehicles keep the game's price; this is the price of the ones it never sells."),
-    ("homes", "Homes. The price of each home PandaMart sells."),
-    ("garages", "Garages the game gives no price. The game's other garages keep the game's own price."),
-    ("yachts", "Yachts, their crew and their deck furniture. Crew and deck prices are the same on both yachts."),
-    ("cruise_ship", "The cruise ship and the three packs on its page."),
+    ("vehicles", "Véhicules. Les véhicules vendus par le jeu gardent le prix du jeu ; ceci est le prix de ceux qu'il ne vend jamais."),
+    ("homes", "Maisons. Le prix de chaque maison vendue par JuiceMarket."),
+    ("rentals", "Location de tes maisons : le loyer par jour de jeu, combien de temps le loyer attend, et ce que rapporte une vente."),
+    ("garages", "Garages sans prix dans le jeu. Les autres garages du jeu gardent leur prix."),
+    ("yachts", "Yachts, leur équipage et leur mobilier de pont. Les prix de l'équipage et du pont sont les mêmes sur les deux yachts."),
+    ("cruise_ship", "Le bateau de croisière et les trois offres sur sa page."),
     (
         "fixtures",
-        "Things for your homes and garages (Customize). A home's fixture price goes by the home's class:\n\
-         budget = Leonida Keys Trailer, Port Gellhorn Motel Room and Motel Suite;\n\
-         mid = Key Lento House, Bayside Apartment, Watson Bay House, RASPUTIN's vacation home;\n\
-         upper = Vice Seven Condo, Key Lento Beach House;\n\
-         luxury = Pegassi Penthouse.\n\
-         0 makes it free.",
+        "Équipements pour tes maisons et garages (Aménager). Le prix dépend de la catégorie de la maison :\n\
+         maison modeste = Leonida Keys Trailer, Port Gellhorn Motel Room et Motel Suite ;\n\
+         intermédiaire = Key Lento House, Bayside Apartment, Watson Bay House, maison de vacances de RASPUTIN ;\n\
+         haut de gamme = Vice Seven Condo, Key Lento Beach House ;\n\
+         de luxe = Pegassi Penthouse.\n\
+         0 rend l'équipement gratuit.",
     ),
-    ("staff", "House staff. The fee is taken once; there is no wage. 0 makes it free."),
-    ("home_life", "Sleeping, eating, the shower and working out."),
-    ("businesses", "Businesses: the price, the takings each in-game day before upgrades, and how long takings wait."),
-    ("business_upgrades", "The three upgrades on each business's Upgrades page, and what they do."),
-    ("operations", "The operations of the drug empire. One supply makes one unit of product."),
-    ("operation_upgrades", "The three upgrades on each operation's Upgrades page, and what they do."),
-    ("empire", "Sales, raids, the police and the equipment, staff and security of the operations."),
-    ("bribes", "The Bribes tab: Clear wanted level, Police look away and Clear the road."),
-    ("bodyguards", "Bodyguards: the fee to hire one, and the wage taken at midnight, in-game, each day."),
+    ("staff", "Personnel de maison. Les frais sont payés une seule fois ; il n'y a pas de salaire. 0 le rend gratuit."),
+    ("home_life", "Dormir, manger, la douche et le sport."),
+    ("businesses", "Entreprises : le prix, les recettes par jour de jeu avant améliorations, et combien de temps les recettes attendent."),
+    ("business_upgrades", "Les trois améliorations de la page Améliorations de chaque entreprise, et leur effet."),
+    ("operations", "Les opérations de l'empire de la drogue. Une fourniture donne une unité de produit."),
+    ("operation_upgrades", "Les trois améliorations de la page Améliorations de chaque opération, et leur effet."),
+    ("empire", "Ventes, descentes, la police, et l'équipement, le personnel et la sécurité des opérations."),
+    ("bribes", "L'onglet Pots-de-vin : effacer le niveau de recherche, la police détourne le regard et dégager la route."),
+    ("bodyguards", "Gardes du corps : les frais d'embauche et le salaire prélevé chaque jour à minuit, heure du jeu."),
 ];
 
 tunables! {
@@ -96,6 +97,19 @@ tunables! {
     HOME_VICE_SEVEN_CONDO: "homes" "vice_seven_condo" 850_000 [0, MONEY] 0 "dollars" "Vice Seven Condo.";
     HOME_PEGASSI_PENTHOUSE: "homes" "pegassi_penthouse" 2_500_000 [0, MONEY] 0 "dollars" "Pegassi Penthouse.";
 
+    RENT_LEONIDA_KEYS_TRAILER: "rentals" "rent_leonida_keys_trailer" 450 [0, DAILY] 0 "dollars par jour" "Loyer de Leonida Keys Trailer.";
+    RENT_PORT_GELLHORN_MOTEL_ROOM: "rentals" "rent_port_gellhorn_motel_room" 600 [0, DAILY] 0 "dollars par jour" "Loyer de Port Gellhorn Motel Room.";
+    RENT_PORT_GELLHORN_MOTEL_SUITE: "rentals" "rent_port_gellhorn_motel_suite" 600 [0, DAILY] 0 "dollars par jour" "Loyer de Port Gellhorn Motel Suite.";
+    RENT_BAYSIDE_APARTMENT: "rentals" "rent_bayside_apartment" 1_800 [0, DAILY] 0 "dollars par jour" "Loyer de Bayside Apartment.";
+    RENT_KEY_LENTO_HOUSE: "rentals" "rent_key_lento_house" 3_500 [0, DAILY] 0 "dollars par jour" "Loyer de Key Lento House.";
+    RENT_WATSON_BAY_HOUSE: "rentals" "rent_watson_bay_house" 4_000 [0, DAILY] 0 "dollars par jour" "Loyer de Watson Bay House.";
+    RENT_BELVILLE_POOL_HOUSE: "rentals" "rent_belville_pool_house" 4_750 [0, DAILY] 0 "dollars par jour" "Loyer de RASPUTIN's vacation home.";
+    RENT_KEY_LENTO_BEACH_HOUSE: "rentals" "rent_key_lento_beach_house" 6_500 [0, DAILY] 0 "dollars par jour" "Loyer de Key Lento Beach House.";
+    RENT_VICE_SEVEN_CONDO: "rentals" "rent_vice_seven_condo" 8_500 [0, DAILY] 0 "dollars par jour" "Loyer de Vice Seven Condo.";
+    RENT_PEGASSI_PENTHOUSE: "rentals" "rent_pegassi_penthouse" 25_000 [0, DAILY] 0 "dollars par jour" "Loyer de Pegassi Penthouse.";
+    RENT_WAIT_DAYS: "rentals" "rent_wait_days" 2 [1, 30] 0 "jours de jeu" "Le nombre maximum de jours de loyer qu'une maison garde pour toi avant que tu le récupères.";
+    RESALE_PERCENT: "rentals" "resale_percent" 70 [0, 100] 0 "pour cent" "Ce que rapporte la vente d'une maison, en part de son prix.";
+
     GARAGE_DEL_RIO_BOULEVARD: "garages" "del_rio_boulevard_garage" 25_000 [0, MONEY] 0 "dollars" "Del Rio Boulevard Garage.";
     GARAGE_11: "garages" "garage_11" 9_500 [0, MONEY] 0 "dollars" "Garage (11).";
     GARAGE_SCUTTLEBUTT_DRIVE: "garages" "scuttlebutt_drive_garage" 30_000 [0, MONEY] 0 "dollars" "Scuttlebutt Drive Garage.";
@@ -104,8 +118,8 @@ tunables! {
     GARAGE_SHORE_COURT: "garages" "shore_court_garage" 45_000 [0, MONEY] 0 "dollars" "Shore Court Garage.";
     GARAGE_CALEDONIA_BOULEVARD: "garages" "caledonia_boulevard_garage" 25_000 [0, MONEY] 0 "dollars" "Caledonia Boulevard Garage.";
     GARAGE_NE_15TH_STREET: "garages" "ne_15th_street_garage" 15_000 [0, MONEY] 0 "dollars" "NE 15th Street Garage.";
-    PARKING_LOT: "garages" "parking_lot" 1_500_000 [0, MONEY] 0 "dollars" "Vice Dock parking lot, 50 bays for street vehicles.";
-    PARKING_LOT_EXPANSION: "garages" "parking_lot_expansion" 1_000_000 [0, MONEY] 0 "dollars" "Add 50 bays to the Vice Dock parking lot.";
+    PARKING_LOT: "garages" "parking_lot" 1_500_000 [0, MONEY] 0 "dollars" "Parking de Vice Dock, 50 places pour véhicules volés dans la rue.";
+    PARKING_LOT_EXPANSION: "garages" "parking_lot_expansion" 1_000_000 [0, MONEY] 0 "dollars" "Ajouter 50 places au parking de Vice Dock.";
 
     YACHT_YAKURUNA: "yachts" "yakuruna_yacht" 7_500_000 [0, MONEY] 0 "dollars" "The Yakuruna yacht.";
     YACHT_DIBNAH: "yachts" "dibnah_yacht" 6_000_000 [0, MONEY] 0 "dollars" "The Dibnah yacht.";
@@ -121,129 +135,129 @@ tunables! {
     CRUISE_GYM: "cruise_ship" "cruise_sun_deck_gym" 100_000 [0, MONEY] 0 "dollars" "Sun deck gym.";
     CRUISE_CREW: "cruise_ship" "cruise_crew" 750_000 [0, MONEY] 0 "dollars" "Crew.";
 
-    FRIDGE_BUDGET: "fixtures" "fridge_budget" 1_200 [0, MONEY] 0 "dollars" "Fridge, budget home.";
-    FRIDGE_MID: "fixtures" "fridge_mid" 1_800 [0, MONEY] 0 "dollars" "Fridge, mid home.";
-    FRIDGE_UPPER: "fixtures" "fridge_upper" 2_500 [0, MONEY] 0 "dollars" "Fridge, upper home.";
-    FRIDGE_LUXURY: "fixtures" "fridge_luxury" 2_500 [0, MONEY] 0 "dollars" "Fridge, luxury home.";
-    SHOWER_BUDGET: "fixtures" "shower_budget" 1_200 [0, MONEY] 0 "dollars" "Shower, budget home.";
-    SHOWER_MID: "fixtures" "shower_mid" 1_800 [0, MONEY] 0 "dollars" "Shower, mid home.";
-    SHOWER_UPPER: "fixtures" "shower_upper" 2_500 [0, MONEY] 0 "dollars" "Shower, upper home.";
-    SHOWER_LUXURY: "fixtures" "shower_luxury" 2_500 [0, MONEY] 0 "dollars" "Shower, luxury home.";
-    KETTLEBELL_BUDGET: "fixtures" "kettlebell_budget" 900 [0, MONEY] 0 "dollars" "Kettlebell (35 lb), budget home.";
-    KETTLEBELL_MID: "fixtures" "kettlebell_mid" 1_200 [0, MONEY] 0 "dollars" "Kettlebell (35 lb), mid home.";
-    KETTLEBELL_UPPER: "fixtures" "kettlebell_upper" 1_500 [0, MONEY] 0 "dollars" "Kettlebell (35 lb), upper home.";
-    KETTLEBELL_LUXURY: "fixtures" "kettlebell_luxury" 1_500 [0, MONEY] 0 "dollars" "Kettlebell (35 lb), luxury home.";
-    KETTLEBELL2_BUDGET: "fixtures" "kettlebell_53lb_budget" 600 [0, MONEY] 0 "dollars" "53 lb kettlebell, budget home.";
-    KETTLEBELL2_MID: "fixtures" "kettlebell_53lb_mid" 800 [0, MONEY] 0 "dollars" "53 lb kettlebell, mid home.";
-    KETTLEBELL2_UPPER: "fixtures" "kettlebell_53lb_upper" 1_000 [0, MONEY] 0 "dollars" "53 lb kettlebell, upper home.";
-    KETTLEBELL2_LUXURY: "fixtures" "kettlebell_53lb_luxury" 1_000 [0, MONEY] 0 "dollars" "53 lb kettlebell, luxury home.";
-    TREADMILL_BUDGET: "fixtures" "treadmill_budget" 3_500 [0, MONEY] 0 "dollars" "Treadmill, budget home.";
-    TREADMILL_MID: "fixtures" "treadmill_mid" 4_500 [0, MONEY] 0 "dollars" "Treadmill, mid home.";
-    TREADMILL_UPPER: "fixtures" "treadmill_upper" 6_000 [0, MONEY] 0 "dollars" "Treadmill, upper home.";
-    TREADMILL_LUXURY: "fixtures" "treadmill_luxury" 6_000 [0, MONEY] 0 "dollars" "Treadmill, luxury home.";
-    BENCH_BUDGET: "fixtures" "bench_press_budget" 3_000 [0, MONEY] 0 "dollars" "Bench press, budget home.";
-    BENCH_MID: "fixtures" "bench_press_mid" 3_000 [0, MONEY] 0 "dollars" "Bench press, mid home.";
-    BENCH_UPPER: "fixtures" "bench_press_upper" 4_000 [0, MONEY] 0 "dollars" "Bench press, upper home.";
-    BENCH_LUXURY: "fixtures" "bench_press_luxury" 4_000 [0, MONEY] 0 "dollars" "Bench press, luxury home.";
-    SNACKS_BUDGET: "fixtures" "snack_machine_budget" 4_500 [0, MONEY] 0 "dollars" "Snack machine, budget home.";
-    SNACKS_MID: "fixtures" "snack_machine_mid" 4_500 [0, MONEY] 0 "dollars" "Snack machine, mid home.";
-    SNACKS_UPPER: "fixtures" "snack_machine_upper" 4_500 [0, MONEY] 0 "dollars" "Snack machine, upper home.";
-    SNACKS_LUXURY: "fixtures" "snack_machine_luxury" 4_500 [0, MONEY] 0 "dollars" "Snack machine, luxury home.";
-    TV_BUDGET: "fixtures" "tv_budget" 1_500 [0, MONEY] 0 "dollars" "TV, budget home.";
-    TV_MID: "fixtures" "tv_mid" 2_200 [0, MONEY] 0 "dollars" "TV, mid home.";
-    TV_UPPER: "fixtures" "tv_upper" 3_000 [0, MONEY] 0 "dollars" "TV, upper home.";
-    TV_LUXURY: "fixtures" "tv_luxury" 3_000 [0, MONEY] 0 "dollars" "TV, luxury home.";
-    WARDROBE_BUDGET: "fixtures" "wardrobe_budget" 1_000 [0, MONEY] 0 "dollars" "Wardrobe, budget home.";
-    WARDROBE_MID: "fixtures" "wardrobe_mid" 1_500 [0, MONEY] 0 "dollars" "Wardrobe, mid home.";
-    WARDROBE_UPPER: "fixtures" "wardrobe_upper" 2_000 [0, MONEY] 0 "dollars" "Wardrobe, upper home.";
-    WARDROBE_LUXURY: "fixtures" "wardrobe_luxury" 3_000 [0, MONEY] 0 "dollars" "Wardrobe, luxury home.";
-    GARAGE_SHELF: "fixtures" "garage_steel_shelf" 800 [0, MONEY] 0 "dollars" "Steel shelf, in a garage.";
-    GARAGE_TOOLS: "fixtures" "garage_tool_cabinet" 1_200 [0, MONEY] 0 "dollars" "Tool cabinet, in a garage.";
-    GARAGE_BENCH: "fixtures" "garage_bench_vice" 900 [0, MONEY] 0 "dollars" "Bench vice and grinder, in a garage.";
+    FRIDGE_BUDGET: "fixtures" "fridge_budget" 1_200 [0, MONEY] 0 "dollars" "Frigo, maison modeste.";
+    FRIDGE_MID: "fixtures" "fridge_mid" 1_800 [0, MONEY] 0 "dollars" "Frigo, maison intermédiaire.";
+    FRIDGE_UPPER: "fixtures" "fridge_upper" 2_500 [0, MONEY] 0 "dollars" "Frigo, maison haut de gamme.";
+    FRIDGE_LUXURY: "fixtures" "fridge_luxury" 2_500 [0, MONEY] 0 "dollars" "Frigo, maison de luxe.";
+    SHOWER_BUDGET: "fixtures" "shower_budget" 1_200 [0, MONEY] 0 "dollars" "Douche, maison modeste.";
+    SHOWER_MID: "fixtures" "shower_mid" 1_800 [0, MONEY] 0 "dollars" "Douche, maison intermédiaire.";
+    SHOWER_UPPER: "fixtures" "shower_upper" 2_500 [0, MONEY] 0 "dollars" "Douche, maison haut de gamme.";
+    SHOWER_LUXURY: "fixtures" "shower_luxury" 2_500 [0, MONEY] 0 "dollars" "Douche, maison de luxe.";
+    KETTLEBELL_BUDGET: "fixtures" "kettlebell_budget" 900 [0, MONEY] 0 "dollars" "Kettlebell (16 kg), maison modeste.";
+    KETTLEBELL_MID: "fixtures" "kettlebell_mid" 1_200 [0, MONEY] 0 "dollars" "Kettlebell (16 kg), maison intermédiaire.";
+    KETTLEBELL_UPPER: "fixtures" "kettlebell_upper" 1_500 [0, MONEY] 0 "dollars" "Kettlebell (16 kg), maison haut de gamme.";
+    KETTLEBELL_LUXURY: "fixtures" "kettlebell_luxury" 1_500 [0, MONEY] 0 "dollars" "Kettlebell (16 kg), maison de luxe.";
+    KETTLEBELL2_BUDGET: "fixtures" "kettlebell_53lb_budget" 600 [0, MONEY] 0 "dollars" "Kettlebell de 24 kg, maison modeste.";
+    KETTLEBELL2_MID: "fixtures" "kettlebell_53lb_mid" 800 [0, MONEY] 0 "dollars" "Kettlebell de 24 kg, maison intermédiaire.";
+    KETTLEBELL2_UPPER: "fixtures" "kettlebell_53lb_upper" 1_000 [0, MONEY] 0 "dollars" "Kettlebell de 24 kg, maison haut de gamme.";
+    KETTLEBELL2_LUXURY: "fixtures" "kettlebell_53lb_luxury" 1_000 [0, MONEY] 0 "dollars" "Kettlebell de 24 kg, maison de luxe.";
+    TREADMILL_BUDGET: "fixtures" "treadmill_budget" 3_500 [0, MONEY] 0 "dollars" "Tapis de course, maison modeste.";
+    TREADMILL_MID: "fixtures" "treadmill_mid" 4_500 [0, MONEY] 0 "dollars" "Tapis de course, maison intermédiaire.";
+    TREADMILL_UPPER: "fixtures" "treadmill_upper" 6_000 [0, MONEY] 0 "dollars" "Tapis de course, maison haut de gamme.";
+    TREADMILL_LUXURY: "fixtures" "treadmill_luxury" 6_000 [0, MONEY] 0 "dollars" "Tapis de course, maison de luxe.";
+    BENCH_BUDGET: "fixtures" "bench_press_budget" 3_000 [0, MONEY] 0 "dollars" "Banc de musculation, maison modeste.";
+    BENCH_MID: "fixtures" "bench_press_mid" 3_000 [0, MONEY] 0 "dollars" "Banc de musculation, maison intermédiaire.";
+    BENCH_UPPER: "fixtures" "bench_press_upper" 4_000 [0, MONEY] 0 "dollars" "Banc de musculation, maison haut de gamme.";
+    BENCH_LUXURY: "fixtures" "bench_press_luxury" 4_000 [0, MONEY] 0 "dollars" "Banc de musculation, maison de luxe.";
+    SNACKS_BUDGET: "fixtures" "snack_machine_budget" 4_500 [0, MONEY] 0 "dollars" "Distributeur de snacks, maison modeste.";
+    SNACKS_MID: "fixtures" "snack_machine_mid" 4_500 [0, MONEY] 0 "dollars" "Distributeur de snacks, maison intermédiaire.";
+    SNACKS_UPPER: "fixtures" "snack_machine_upper" 4_500 [0, MONEY] 0 "dollars" "Distributeur de snacks, maison haut de gamme.";
+    SNACKS_LUXURY: "fixtures" "snack_machine_luxury" 4_500 [0, MONEY] 0 "dollars" "Distributeur de snacks, maison de luxe.";
+    TV_BUDGET: "fixtures" "tv_budget" 1_500 [0, MONEY] 0 "dollars" "Télé, maison modeste.";
+    TV_MID: "fixtures" "tv_mid" 2_200 [0, MONEY] 0 "dollars" "Télé, maison intermédiaire.";
+    TV_UPPER: "fixtures" "tv_upper" 3_000 [0, MONEY] 0 "dollars" "Télé, maison haut de gamme.";
+    TV_LUXURY: "fixtures" "tv_luxury" 3_000 [0, MONEY] 0 "dollars" "Télé, maison de luxe.";
+    WARDROBE_BUDGET: "fixtures" "wardrobe_budget" 1_000 [0, MONEY] 0 "dollars" "Armoire, maison modeste.";
+    WARDROBE_MID: "fixtures" "wardrobe_mid" 1_500 [0, MONEY] 0 "dollars" "Armoire, maison intermédiaire.";
+    WARDROBE_UPPER: "fixtures" "wardrobe_upper" 2_000 [0, MONEY] 0 "dollars" "Armoire, maison haut de gamme.";
+    WARDROBE_LUXURY: "fixtures" "wardrobe_luxury" 3_000 [0, MONEY] 0 "dollars" "Armoire, maison de luxe.";
+    GARAGE_SHELF: "fixtures" "garage_steel_shelf" 800 [0, MONEY] 0 "dollars" "Étagère en acier, dans un garage.";
+    GARAGE_TOOLS: "fixtures" "garage_tool_cabinet" 1_200 [0, MONEY] 0 "dollars" "Servante d'atelier, dans un garage.";
+    GARAGE_BENCH: "fixtures" "garage_bench_vice" 900 [0, MONEY] 0 "dollars" "Étau et touret, dans un garage.";
 
-    HOUSEKEEPER_MID: "staff" "housekeeper_mid" 20_000 [0, MONEY] 0 "dollars" "Housekeeper in Key Lento House, Bayside Apartment, Watson Bay House or RASPUTIN's vacation home.";
-    HOUSEKEEPER_UPPER: "staff" "housekeeper_upper" 30_000 [0, MONEY] 0 "dollars" "Housekeeper in Vice Seven Condo or Key Lento Beach House.";
-    HOUSEKEEPER_LUXURY: "staff" "housekeeper_luxury" 40_000 [0, MONEY] 0 "dollars" "Housekeeper in Pegassi Penthouse.";
-    BUTLER: "staff" "butler" 50_000 [0, MONEY] 0 "dollars" "Butler in Pegassi Penthouse.";
-    COOK: "staff" "cook" 30_000 [0, MONEY] 0 "dollars" "Cook in Vice Seven Condo.";
-    ROOM_SERVICE: "staff" "room_service" 5_000 [0, MONEY] 0 "dollars" "Room service in the two Port Gellhorn motel rooms.";
+    HOUSEKEEPER_MID: "staff" "housekeeper_mid" 20_000 [0, MONEY] 0 "dollars" "Femme de ménage à Key Lento House, Bayside Apartment, Watson Bay House ou dans la maison de vacances de RASPUTIN.";
+    HOUSEKEEPER_UPPER: "staff" "housekeeper_upper" 30_000 [0, MONEY] 0 "dollars" "Femme de ménage au Vice Seven Condo ou à Key Lento Beach House.";
+    HOUSEKEEPER_LUXURY: "staff" "housekeeper_luxury" 40_000 [0, MONEY] 0 "dollars" "Femme de ménage au Pegassi Penthouse.";
+    BUTLER: "staff" "butler" 50_000 [0, MONEY] 0 "dollars" "Majordome au Pegassi Penthouse.";
+    COOK: "staff" "cook" 30_000 [0, MONEY] 0 "dollars" "Cuisinier au Vice Seven Condo.";
+    ROOM_SERVICE: "staff" "room_service" 5_000 [0, MONEY] 0 "dollars" "Service en chambre dans les deux chambres de motel de Port Gellhorn.";
 
-    SLEEP_HOURS: "home_life" "sleep_hours" 8 [1, 23] 0 "in-game hours" "How far ahead the wake time starts when you sleep in a bed (Left and Right change it there).";
-    MEAL_MINUTES: "home_life" "meal_minutes" 15 [0, 240] 0 "in-game minutes" "Time that passes when you eat at a fridge, have a meal from staff or a drink at a bar.";
-    SHOWER_MINUTES: "home_life" "shower_minutes" 20 [0, 240] 0 "in-game minutes" "Time that passes in the shower.";
-    WORKOUT_MINUTES: "home_life" "workout_minutes" 45 [0, 240] 0 "in-game minutes" "Time that passes at a Work out spot.";
-    STAMINA_GAIN: "home_life" "workout_stamina_gain" 2 [1, 20] 0 "points of 100" "Stamina the first Work out of each in-game day adds, for good.";
+    SLEEP_HOURS: "home_life" "sleep_hours" 8 [1, 23] 0 "heures de jeu" "Heure de réveil proposée quand tu dors dans un lit, en avance sur l'heure actuelle (Gauche et Droite la changent).";
+    MEAL_MINUTES: "home_life" "meal_minutes" 15 [0, 240] 0 "minutes de jeu" "Temps qui passe quand tu manges au frigo, prends un repas servi par le personnel ou un verre au bar.";
+    SHOWER_MINUTES: "home_life" "shower_minutes" 20 [0, 240] 0 "minutes de jeu" "Temps qui passe sous la douche.";
+    WORKOUT_MINUTES: "home_life" "workout_minutes" 45 [0, 240] 0 "minutes de jeu" "Temps qui passe à un poste de sport.";
+    STAMINA_GAIN: "home_life" "workout_stamina_gain" 2 [1, 20] 0 "points sur 100" "Endurance ajoutée définitivement par la première séance de sport de chaque jour de jeu.";
 
     BIZ_BUMP_PRICE: "businesses" "bump_and_grind_coffee_price" 25_000 [0, MONEY] 0 "dollars" "Bump & Grind Coffee.";
-    BIZ_BUMP_DAY: "businesses" "bump_and_grind_coffee_per_day" 900 [0, DAILY] 0 "dollars a day" "Bump & Grind Coffee's takings.";
+    BIZ_BUMP_DAY: "businesses" "bump_and_grind_coffee_per_day" 900 [0, DAILY] 0 "dollars par jour" "Recettes de Bump & Grind Coffee.";
     BIZ_WASH_PRICE: "businesses" "ron_car_wash_price" 60_000 [0, MONEY] 0 "dollars" "RON Car Wash - Salton.";
-    BIZ_WASH_DAY: "businesses" "ron_car_wash_per_day" 1_800 [0, DAILY] 0 "dollars a day" "RON Car Wash - Salton's takings.";
+    BIZ_WASH_DAY: "businesses" "ron_car_wash_per_day" 1_800 [0, DAILY] 0 "dollars par jour" "Recettes de RON Car Wash - Salton.";
     BIZ_RIVERBANK_PRICE: "businesses" "riverbank_waterside_bar_price" 120_000 [0, MONEY] 0 "dollars" "Riverbank Waterside Bar.";
-    BIZ_RIVERBANK_DAY: "businesses" "riverbank_waterside_bar_per_day" 3_600 [0, DAILY] 0 "dollars a day" "Riverbank Waterside Bar's takings.";
+    BIZ_RIVERBANK_DAY: "businesses" "riverbank_waterside_bar_per_day" 3_600 [0, DAILY] 0 "dollars par jour" "Recettes de Riverbank Waterside Bar.";
     BIZ_ANCHOR_PRICE: "businesses" "rusty_anchor_price" 250_000 [0, MONEY] 0 "dollars" "The Rusty Anchor.";
-    BIZ_ANCHOR_DAY: "businesses" "rusty_anchor_per_day" 6_500 [0, DAILY] 0 "dollars a day" "The Rusty Anchor's takings.";
+    BIZ_ANCHOR_DAY: "businesses" "rusty_anchor_per_day" 6_500 [0, DAILY] 0 "dollars par jour" "Recettes de The Rusty Anchor.";
     BIZ_CUSTOMS_PRICE: "businesses" "vice_auto_customs_price" 450_000 [0, MONEY] 0 "dollars" "Vice Auto Customs.";
-    BIZ_CUSTOMS_DAY: "businesses" "vice_auto_customs_per_day" 11_000 [0, DAILY] 0 "dollars a day" "Vice Auto Customs' takings.";
+    BIZ_CUSTOMS_DAY: "businesses" "vice_auto_customs_per_day" 11_000 [0, DAILY] 0 "dollars par jour" "Recettes de Vice Auto Customs.";
     BIZ_VAULT_PRICE: "businesses" "the_vault_price" 750_000 [0, MONEY] 0 "dollars" "The Vault.";
-    BIZ_VAULT_DAY: "businesses" "the_vault_per_day" 16_500 [0, DAILY] 0 "dollars a day" "The Vault's takings.";
+    BIZ_VAULT_DAY: "businesses" "the_vault_per_day" 16_500 [0, DAILY] 0 "dollars par jour" "Recettes de The Vault.";
     BIZ_CABARET_PRICE: "businesses" "delights_cabaret_price" 900_000 [0, MONEY] 0 "dollars" "Delights Cabaret.";
-    BIZ_CABARET_DAY: "businesses" "delights_cabaret_per_day" 19_800 [0, DAILY] 0 "dollars a day" "Delights Cabaret's takings.";
-    TAKINGS_WAIT_DAYS: "businesses" "takings_wait_days" 2 [1, 30] 0 "in-game days" "The most days of takings a business keeps for you to collect.";
+    BIZ_CABARET_DAY: "businesses" "delights_cabaret_per_day" 19_800 [0, DAILY] 0 "dollars par jour" "Recettes de Delights Cabaret.";
+    TAKINGS_WAIT_DAYS: "businesses" "takings_wait_days" 2 [1, 30] 0 "jours de jeu" "Le nombre maximum de jours de recettes qu'une entreprise garde pour toi avant que tu les récupères.";
 
-    UP_BUMP_1: "business_upgrades" "bump_and_grind_coffee_upgrade_1" 3_400 [0, MONEY] 0 "dollars" "Bump & Grind Coffee: Longer opening hours.";
-    UP_BUMP_2: "business_upgrades" "bump_and_grind_coffee_upgrade_2" 4_050 [0, MONEY] 0 "dollars" "Bump & Grind Coffee: Pastry counter.";
-    UP_BUMP_SAFE: "business_upgrades" "bump_and_grind_coffee_night_safe" 1_800 [0, MONEY] 0 "dollars" "Bump & Grind Coffee: Night safe.";
-    UP_WASH_1: "business_upgrades" "ron_car_wash_upgrade_1" 6_750 [0, MONEY] 0 "dollars" "RON Car Wash: Second wash bay.";
-    UP_WASH_2: "business_upgrades" "ron_car_wash_upgrade_2" 8_100 [0, MONEY] 0 "dollars" "RON Car Wash: Detailing service.";
-    UP_WASH_SAFE: "business_upgrades" "ron_car_wash_night_safe" 3_600 [0, MONEY] 0 "dollars" "RON Car Wash: Night safe.";
-    UP_RIVERBANK_1: "business_upgrades" "riverbank_waterside_bar_upgrade_1" 13_500 [0, MONEY] 0 "dollars" "Riverbank Waterside Bar: Terrace seating.";
-    UP_RIVERBANK_2: "business_upgrades" "riverbank_waterside_bar_upgrade_2" 16_200 [0, MONEY] 0 "dollars" "Riverbank Waterside Bar: Happy hour.";
-    UP_RIVERBANK_SAFE: "business_upgrades" "riverbank_waterside_bar_night_safe" 7_200 [0, MONEY] 0 "dollars" "Riverbank Waterside Bar: Night safe.";
-    UP_ANCHOR_1: "business_upgrades" "rusty_anchor_upgrade_1" 24_500 [0, MONEY] 0 "dollars" "The Rusty Anchor: Live music nights.";
-    UP_ANCHOR_2: "business_upgrades" "rusty_anchor_upgrade_2" 29_000 [0, MONEY] 0 "dollars" "The Rusty Anchor: Seafood kitchen.";
-    UP_ANCHOR_SAFE: "business_upgrades" "rusty_anchor_night_safe" 13_000 [0, MONEY] 0 "dollars" "The Rusty Anchor: Night safe.";
-    UP_CUSTOMS_1: "business_upgrades" "vice_auto_customs_upgrade_1" 41_000 [0, MONEY] 0 "dollars" "Vice Auto Customs: Second lift.";
-    UP_CUSTOMS_2: "business_upgrades" "vice_auto_customs_upgrade_2" 49_500 [0, MONEY] 0 "dollars" "Vice Auto Customs: Paint booth.";
-    UP_CUSTOMS_SAFE: "business_upgrades" "vice_auto_customs_night_safe" 22_000 [0, MONEY] 0 "dollars" "Vice Auto Customs: Night safe.";
-    UP_VAULT_1: "business_upgrades" "the_vault_upgrade_1" 62_000 [0, MONEY] 0 "dollars" "The Vault: Guest DJs.";
-    UP_VAULT_2: "business_upgrades" "the_vault_upgrade_2" 74_000 [0, MONEY] 0 "dollars" "The Vault: VIP tables.";
-    UP_VAULT_SAFE: "business_upgrades" "the_vault_night_safe" 33_000 [0, MONEY] 0 "dollars" "The Vault: Night safe.";
-    UP_CABARET_1: "business_upgrades" "delights_cabaret_upgrade_1" 74_000 [0, MONEY] 0 "dollars" "Delights Cabaret: Second stage.";
-    UP_CABARET_2: "business_upgrades" "delights_cabaret_upgrade_2" 89_000 [0, MONEY] 0 "dollars" "Delights Cabaret: Champagne room.";
-    UP_CABARET_SAFE: "business_upgrades" "delights_cabaret_night_safe" 39_500 [0, MONEY] 0 "dollars" "Delights Cabaret: Night safe.";
-    TAKINGS_RISE_PERCENT: "business_upgrades" "takings_rise_percent" 25 [0, 400] 0 "percent" "Each of a business's first two upgrades raises its takings by this share of the base takings.";
-    SAFE_WAIT_DAYS: "business_upgrades" "night_safe_wait_days" 4 [1, 30] 0 "in-game days" "The most days of takings a business with a night safe keeps (never fewer than takings_wait_days).";
+    UP_BUMP_1: "business_upgrades" "bump_and_grind_coffee_upgrade_1" 3_400 [0, MONEY] 0 "dollars" "Bump & Grind Coffee : Horaires prolongés.";
+    UP_BUMP_2: "business_upgrades" "bump_and_grind_coffee_upgrade_2" 4_050 [0, MONEY] 0 "dollars" "Bump & Grind Coffee : Comptoir à pâtisseries.";
+    UP_BUMP_SAFE: "business_upgrades" "bump_and_grind_coffee_night_safe" 1_800 [0, MONEY] 0 "dollars" "Bump & Grind Coffee : Coffre de nuit.";
+    UP_WASH_1: "business_upgrades" "ron_car_wash_upgrade_1" 6_750 [0, MONEY] 0 "dollars" "RON Car Wash : Deuxième baie de lavage.";
+    UP_WASH_2: "business_upgrades" "ron_car_wash_upgrade_2" 8_100 [0, MONEY] 0 "dollars" "RON Car Wash : Nettoyage intérieur.";
+    UP_WASH_SAFE: "business_upgrades" "ron_car_wash_night_safe" 3_600 [0, MONEY] 0 "dollars" "RON Car Wash : Coffre de nuit.";
+    UP_RIVERBANK_1: "business_upgrades" "riverbank_waterside_bar_upgrade_1" 13_500 [0, MONEY] 0 "dollars" "Riverbank Waterside Bar : Terrasse.";
+    UP_RIVERBANK_2: "business_upgrades" "riverbank_waterside_bar_upgrade_2" 16_200 [0, MONEY] 0 "dollars" "Riverbank Waterside Bar : Happy hour.";
+    UP_RIVERBANK_SAFE: "business_upgrades" "riverbank_waterside_bar_night_safe" 7_200 [0, MONEY] 0 "dollars" "Riverbank Waterside Bar : Coffre de nuit.";
+    UP_ANCHOR_1: "business_upgrades" "rusty_anchor_upgrade_1" 24_500 [0, MONEY] 0 "dollars" "The Rusty Anchor : Soirées concert.";
+    UP_ANCHOR_2: "business_upgrades" "rusty_anchor_upgrade_2" 29_000 [0, MONEY] 0 "dollars" "The Rusty Anchor : Cuisine de la mer.";
+    UP_ANCHOR_SAFE: "business_upgrades" "rusty_anchor_night_safe" 13_000 [0, MONEY] 0 "dollars" "The Rusty Anchor : Coffre de nuit.";
+    UP_CUSTOMS_1: "business_upgrades" "vice_auto_customs_upgrade_1" 41_000 [0, MONEY] 0 "dollars" "Vice Auto Customs : Deuxième pont élévateur.";
+    UP_CUSTOMS_2: "business_upgrades" "vice_auto_customs_upgrade_2" 49_500 [0, MONEY] 0 "dollars" "Vice Auto Customs : Cabine de peinture.";
+    UP_CUSTOMS_SAFE: "business_upgrades" "vice_auto_customs_night_safe" 22_000 [0, MONEY] 0 "dollars" "Vice Auto Customs : Coffre de nuit.";
+    UP_VAULT_1: "business_upgrades" "the_vault_upgrade_1" 62_000 [0, MONEY] 0 "dollars" "The Vault : DJ invités.";
+    UP_VAULT_2: "business_upgrades" "the_vault_upgrade_2" 74_000 [0, MONEY] 0 "dollars" "The Vault : Tables VIP.";
+    UP_VAULT_SAFE: "business_upgrades" "the_vault_night_safe" 33_000 [0, MONEY] 0 "dollars" "The Vault : Coffre de nuit.";
+    UP_CABARET_1: "business_upgrades" "delights_cabaret_upgrade_1" 74_000 [0, MONEY] 0 "dollars" "Delights Cabaret : Deuxième scène.";
+    UP_CABARET_2: "business_upgrades" "delights_cabaret_upgrade_2" 89_000 [0, MONEY] 0 "dollars" "Delights Cabaret : Salon champagne.";
+    UP_CABARET_SAFE: "business_upgrades" "delights_cabaret_night_safe" 39_500 [0, MONEY] 0 "dollars" "Delights Cabaret : Coffre de nuit.";
+    TAKINGS_RISE_PERCENT: "business_upgrades" "takings_rise_percent" 25 [0, 400] 0 "pour cent" "Chacune des deux premières améliorations d'une entreprise augmente ses recettes de cette part des recettes de base.";
+    SAFE_WAIT_DAYS: "business_upgrades" "night_safe_wait_days" 4 [1, 30] 0 "jours de jeu" "Le nombre maximum de jours de recettes gardés par une entreprise équipée d'un coffre de nuit (jamais moins que takings_wait_days).";
 
     OP_TRAILER_PRICE: "operations" "sunrise_trailer_price" 150_000 [0, MONEY] 0 "dollars" "Sunrise RV Park Trailer (pills).";
-    OP_TRAILER_RATE: "operations" "sunrise_trailer_per_hour" 8.0 [0.1, 1000] 1 "units an in-game hour" "Pills it makes while it has supplies.";
-    OP_TRAILER_CAP: "operations" "sunrise_trailer_stock_most" 40 [1, 1000] 0 "units" "Most pills it holds.";
-    OP_TRAILER_SUPPLY_CAP: "operations" "sunrise_trailer_supplies_most" 40 [1, 1000] 0 "units" "Most supplies it holds.";
-    OP_TRAILER_SUPPLY_COST: "operations" "sunrise_trailer_supply_price" 60 [0, 1_000_000] 0 "dollars a unit" "Price of one supply.";
-    OP_TRAILER_UNIT: "operations" "sunrise_trailer_sell_price" 250 [0, 1_000_000] 0 "dollars a unit" "What a buyer pays for one pill, before the distance bonus.";
+    OP_TRAILER_RATE: "operations" "sunrise_trailer_per_hour" 8.0 [0.1, 1000] 1 "unités par heure de jeu" "Pills it makes while it has supplies.";
+    OP_TRAILER_CAP: "operations" "sunrise_trailer_stock_most" 40 [1, 1000] 0 "unités" "Most pills it holds.";
+    OP_TRAILER_SUPPLY_CAP: "operations" "sunrise_trailer_supplies_most" 40 [1, 1000] 0 "unités" "Most supplies it holds.";
+    OP_TRAILER_SUPPLY_COST: "operations" "sunrise_trailer_supply_price" 60 [0, 1_000_000] 0 "dollars l'unité" "Price of one supply.";
+    OP_TRAILER_UNIT: "operations" "sunrise_trailer_sell_price" 250 [0, 1_000_000] 0 "dollars l'unité" "What a buyer pays for one pill, before the distance bonus.";
     OP_GROW_PRICE: "operations" "weed_grow_price" 350_000 [0, MONEY] 0 "dollars" "Northern Weed Grow (bags of weed).";
-    OP_GROW_RATE: "operations" "weed_grow_per_hour" 10.0 [0.1, 1000] 1 "units an in-game hour" "Bags of weed it makes while it has supplies.";
-    OP_GROW_CAP: "operations" "weed_grow_stock_most" 60 [1, 1000] 0 "units" "Most bags of weed it holds.";
-    OP_GROW_SUPPLY_CAP: "operations" "weed_grow_supplies_most" 60 [1, 1000] 0 "units" "Most supplies it holds.";
-    OP_GROW_SUPPLY_COST: "operations" "weed_grow_supply_price" 100 [0, 1_000_000] 0 "dollars a unit" "Price of one supply.";
-    OP_GROW_UNIT: "operations" "weed_grow_sell_price" 400 [0, 1_000_000] 0 "dollars a unit" "What a buyer pays for one bag of weed, before the distance bonus.";
+    OP_GROW_RATE: "operations" "weed_grow_per_hour" 10.0 [0.1, 1000] 1 "unités par heure de jeu" "Bags of weed it makes while it has supplies.";
+    OP_GROW_CAP: "operations" "weed_grow_stock_most" 60 [1, 1000] 0 "unités" "Most bags of weed it holds.";
+    OP_GROW_SUPPLY_CAP: "operations" "weed_grow_supplies_most" 60 [1, 1000] 0 "unités" "Most supplies it holds.";
+    OP_GROW_SUPPLY_COST: "operations" "weed_grow_supply_price" 100 [0, 1_000_000] 0 "dollars l'unité" "Price of one supply.";
+    OP_GROW_UNIT: "operations" "weed_grow_sell_price" 400 [0, 1_000_000] 0 "dollars l'unité" "What a buyer pays for one bag of weed, before the distance bonus.";
     OP_WAREHOUSE_PRICE: "operations" "june_warehouse_price" 750_000 [0, MONEY] 0 "dollars" "June Warehouse (half bricks of cocaine).";
-    OP_WAREHOUSE_RATE: "operations" "june_warehouse_per_hour" 10.0 [0.1, 1000] 1 "units an in-game hour" "Half bricks it makes while it has supplies.";
-    OP_WAREHOUSE_CAP: "operations" "june_warehouse_stock_most" 60 [1, 1000] 0 "units" "Most half bricks it holds.";
-    OP_WAREHOUSE_SUPPLY_CAP: "operations" "june_warehouse_supplies_most" 60 [1, 1000] 0 "units" "Most supplies it holds.";
-    OP_WAREHOUSE_SUPPLY_COST: "operations" "june_warehouse_supply_price" 210 [0, 1_000_000] 0 "dollars a unit" "Price of one supply.";
-    OP_WAREHOUSE_UNIT: "operations" "june_warehouse_sell_price" 850 [0, 1_000_000] 0 "dollars a unit" "What a buyer pays for one half brick, before the distance bonus.";
+    OP_WAREHOUSE_RATE: "operations" "june_warehouse_per_hour" 10.0 [0.1, 1000] 1 "unités par heure de jeu" "Half bricks it makes while it has supplies.";
+    OP_WAREHOUSE_CAP: "operations" "june_warehouse_stock_most" 60 [1, 1000] 0 "unités" "Most half bricks it holds.";
+    OP_WAREHOUSE_SUPPLY_CAP: "operations" "june_warehouse_supplies_most" 60 [1, 1000] 0 "unités" "Most supplies it holds.";
+    OP_WAREHOUSE_SUPPLY_COST: "operations" "june_warehouse_supply_price" 210 [0, 1_000_000] 0 "dollars l'unité" "Price of one supply.";
+    OP_WAREHOUSE_UNIT: "operations" "june_warehouse_sell_price" 850 [0, 1_000_000] 0 "dollars l'unité" "What a buyer pays for one half brick, before the distance bonus.";
     OP_LAB_PRICE: "operations" "farm_fix_lab_price" 1_200_000 [0, MONEY] 0 "dollars" "Farm Fix Lab (bags of ecstasy).";
-    OP_LAB_RATE: "operations" "farm_fix_lab_per_hour" 12.0 [0.1, 1000] 1 "units an in-game hour" "Bags of ecstasy it makes while it has supplies.";
-    OP_LAB_CAP: "operations" "farm_fix_lab_stock_most" 80 [1, 1000] 0 "units" "Most bags of ecstasy it holds.";
-    OP_LAB_SUPPLY_CAP: "operations" "farm_fix_lab_supplies_most" 80 [1, 1000] 0 "units" "Most supplies it holds.";
-    OP_LAB_SUPPLY_COST: "operations" "farm_fix_lab_supply_price" 250 [0, 1_000_000] 0 "dollars a unit" "Price of one supply.";
-    OP_LAB_UNIT: "operations" "farm_fix_lab_sell_price" 1_000 [0, 1_000_000] 0 "dollars a unit" "What a buyer pays for one bag of ecstasy, before the distance bonus.";
+    OP_LAB_RATE: "operations" "farm_fix_lab_per_hour" 12.0 [0.1, 1000] 1 "unités par heure de jeu" "Bags of ecstasy it makes while it has supplies.";
+    OP_LAB_CAP: "operations" "farm_fix_lab_stock_most" 80 [1, 1000] 0 "unités" "Most bags of ecstasy it holds.";
+    OP_LAB_SUPPLY_CAP: "operations" "farm_fix_lab_supplies_most" 80 [1, 1000] 0 "unités" "Most supplies it holds.";
+    OP_LAB_SUPPLY_COST: "operations" "farm_fix_lab_supply_price" 250 [0, 1_000_000] 0 "dollars l'unité" "Price of one supply.";
+    OP_LAB_UNIT: "operations" "farm_fix_lab_sell_price" 1_000 [0, 1_000_000] 0 "dollars l'unité" "What a buyer pays for one bag of ecstasy, before the distance bonus.";
     OP_DOCK_PRICE: "operations" "palmer_dock_price" 2_000_000 [0, MONEY] 0 "dollars" "Palmer Fishing Dock (kilos of cocaine).";
-    OP_DOCK_RATE: "operations" "palmer_dock_per_hour" 12.5 [0.1, 1000] 1 "units an in-game hour" "Kilos it makes while it has supplies.";
-    OP_DOCK_CAP: "operations" "palmer_dock_stock_most" 100 [1, 1000] 0 "units" "Most kilos it holds.";
-    OP_DOCK_SUPPLY_CAP: "operations" "palmer_dock_supplies_most" 100 [1, 1000] 0 "units" "Most supplies it holds.";
-    OP_DOCK_SUPPLY_COST: "operations" "palmer_dock_supply_price" 330 [0, 1_000_000] 0 "dollars a unit" "Price of one supply.";
-    OP_DOCK_UNIT: "operations" "palmer_dock_sell_price" 1_330 [0, 1_000_000] 0 "dollars a unit" "What a buyer pays for one kilo, before the distance bonus.";
+    OP_DOCK_RATE: "operations" "palmer_dock_per_hour" 12.5 [0.1, 1000] 1 "unités par heure de jeu" "Kilos it makes while it has supplies.";
+    OP_DOCK_CAP: "operations" "palmer_dock_stock_most" 100 [1, 1000] 0 "unités" "Most kilos it holds.";
+    OP_DOCK_SUPPLY_CAP: "operations" "palmer_dock_supplies_most" 100 [1, 1000] 0 "unités" "Most supplies it holds.";
+    OP_DOCK_SUPPLY_COST: "operations" "palmer_dock_supply_price" 330 [0, 1_000_000] 0 "dollars l'unité" "Price of one supply.";
+    OP_DOCK_UNIT: "operations" "palmer_dock_sell_price" 1_330 [0, 1_000_000] 0 "dollars l'unité" "What a buyer pays for one kilo, before the distance bonus.";
 
     UP_TRAILER_BULK: "operation_upgrades" "sunrise_trailer_bulk_supplier" 7_000 [0, MONEY] 0 "dollars" "Sunrise RV Park Trailer: Bulk supplier.";
     UP_TRAILER_PREMIUM: "operation_upgrades" "sunrise_trailer_premium_product" 15_000 [0, MONEY] 0 "dollars" "Sunrise RV Park Trailer: Premium product.";
@@ -260,43 +274,43 @@ tunables! {
     UP_DOCK_BULK: "operation_upgrades" "palmer_dock_bulk_supplier" 99_000 [0, MONEY] 0 "dollars" "Palmer Fishing Dock: Bulk supplier.";
     UP_DOCK_PREMIUM: "operation_upgrades" "palmer_dock_premium_product" 200_000 [0, MONEY] 0 "dollars" "Palmer Fishing Dock: Premium product.";
     UP_DOCK_STOCKROOM: "operation_upgrades" "palmer_dock_bigger_stockroom" 375_000 [0, MONEY] 0 "dollars" "Palmer Fishing Dock: Bigger stockroom.";
-    BULK_DISCOUNT_PERCENT: "operation_upgrades" "bulk_supplier_discount_percent" 20 [0, 100] 0 "percent" "What the bulk supplier takes off the price of supplies.";
-    PREMIUM_PERCENT: "operation_upgrades" "premium_product_percent" 10 [0, 400] 0 "percent" "What premium product adds to a buyer's price.";
-    STOCKROOM_PERCENT: "operation_upgrades" "bigger_stockroom_percent" 25 [0, 400] 0 "percent" "What the bigger stockroom adds to the most stock and supplies.";
+    BULK_DISCOUNT_PERCENT: "operation_upgrades" "bulk_supplier_discount_percent" 20 [0, 100] 0 "pour cent" "What the bulk supplier takes off the price of supplies.";
+    PREMIUM_PERCENT: "operation_upgrades" "premium_product_percent" 10 [0, 400] 0 "pour cent" "What premium product adds to a buyer's price.";
+    STOCKROOM_PERCENT: "operation_upgrades" "bigger_stockroom_percent" 25 [0, 400] 0 "pour cent" "What the bigger stockroom adds to the most stock and supplies.";
 
-    AT_SITE_PERCENT: "empire" "sale_at_operation_percent" 60 [0, 100] 0 "percent" "A sale at the operation pays this share of a buyer's price.";
-    BONUS_PER_KM_PERCENT: "empire" "distance_bonus_percent_per_km" 5 [0, 100] 0 "percent" "A buyer pays this much more for each km from the operation (straight line).";
-    BONUS_MOST_PERCENT: "empire" "distance_bonus_most_percent" 50 [0, 400] 0 "percent" "The most the distance bonus adds.";
-    EQUIPMENT_PRICE_PERCENT: "empire" "equipment_price_percent" 30 [0, 400] 0 "percent" "An operation's equipment costs this share of the operation's price.";
-    EQUIPMENT_RATE_PERCENT: "empire" "equipment_speed_percent" 150 [100, 500] 0 "percent" "With equipment an operation makes product at this share of its speed.";
-    STAFF_PRICE_PERCENT: "empire" "staff_price_percent" 20 [0, 400] 0 "percent" "An operation's staff cost this share of the operation's price.";
-    STAFF_ROOM_PERCENT: "empire" "staff_room_percent" 150 [100, 500] 0 "percent" "With staff an operation holds this share of its most stock and supplies.";
-    SECURITY_PRICE_PERCENT: "empire" "security_price_percent" 15 [0, 400] 0 "percent" "An operation's security costs this share of the operation's price.";
-    RAID_AFTER_HOURS: "empire" "raid_after_hours" 24 [1, 720] 0 "in-game hours" "A raid comes when an operation's stock has been full this long (never with security).";
-    RAID_PERCENT: "empire" "raid_takes_percent" 25 [0, 100] 0 "percent" "The share of the stock a raid takes.";
-    HEAT_PERCENT: "empire" "heat_chance_percent" 20 [0, 100] 0 "percent" "Chance of a wanted level at a sale to a buyer. Security halves it. 0: never.";
-    HEAT_STARS: "empire" "heat_stars" 1 [1, 5] 0 "stars" "The wanted level a sale can bring.";
+    AT_SITE_PERCENT: "empire" "sale_at_operation_percent" 60 [0, 100] 0 "pour cent" "A sale at the operation pays this share of a buyer's price.";
+    BONUS_PER_KM_PERCENT: "empire" "distance_bonus_percent_per_km" 5 [0, 100] 0 "pour cent" "A buyer pays this much more for each km from the operation (straight line).";
+    BONUS_MOST_PERCENT: "empire" "distance_bonus_most_percent" 50 [0, 400] 0 "pour cent" "The most the distance bonus adds.";
+    EQUIPMENT_PRICE_PERCENT: "empire" "equipment_price_percent" 30 [0, 400] 0 "pour cent" "An operation's equipment costs this share of the operation's price.";
+    EQUIPMENT_RATE_PERCENT: "empire" "equipment_speed_percent" 150 [100, 500] 0 "pour cent" "With equipment an operation makes product at this share of its speed.";
+    STAFF_PRICE_PERCENT: "empire" "staff_price_percent" 20 [0, 400] 0 "pour cent" "An operation's staff cost this share of the operation's price.";
+    STAFF_ROOM_PERCENT: "empire" "staff_room_percent" 150 [100, 500] 0 "pour cent" "With staff an operation holds this share of its most stock and supplies.";
+    SECURITY_PRICE_PERCENT: "empire" "security_price_percent" 15 [0, 400] 0 "pour cent" "An operation's security costs this share of the operation's price.";
+    RAID_AFTER_HOURS: "empire" "raid_after_hours" 24 [1, 720] 0 "heures de jeu" "A raid comes when an operation's stock has been full this long (never with security).";
+    RAID_PERCENT: "empire" "raid_takes_percent" 25 [0, 100] 0 "pour cent" "The share of the stock a raid takes.";
+    HEAT_PERCENT: "empire" "heat_chance_percent" 20 [0, 100] 0 "pour cent" "Chance of a wanted level at a sale to a buyer. Security halves it. 0: never.";
+    HEAT_STARS: "empire" "heat_stars" 1 [1, 5] 0 "étoiles" "The wanted level a sale can bring.";
 
     CLEAR_FIRST_STAR: "bribes" "clear_wanted_one_star" 5_000 [0, 100_000_000] 0 "dollars" "Clear wanted level with one star.";
-    CLEAR_STEP_PERCENT: "bribes" "clear_wanted_each_star_percent" 200 [100, 1000] 0 "percent" "Each star more costs this share of the price for one star fewer. 200 doubles it; 100 keeps it the same.";
-    CLEAR_GRACE_SECONDS: "bribes" "clear_wanted_grace_seconds" 30 [0, 300] 0 "seconds" "After a clear, the police leave you alone this long to get away.";
+    CLEAR_STEP_PERCENT: "bribes" "clear_wanted_each_star_percent" 200 [100, 1000] 0 "pour cent" "Each star more costs this share of the price for one star fewer. 200 doubles it; 100 keeps it the same.";
+    CLEAR_GRACE_SECONDS: "bribes" "clear_wanted_grace_seconds" 30 [0, 300] 0 "secondes" "After a clear, the police leave you alone this long to get away.";
     LOOK_PRICE: "bribes" "look_away_price" 25_000 [0, MONEY] 0 "dollars" "Police look away.";
-    LOOK_MINUTES: "bribes" "look_away_minutes" 5 [1, 60] 0 "real minutes" "How long the police look away.";
+    LOOK_MINUTES: "bribes" "look_away_minutes" 5 [1, 60] 0 "minutes réelles" "How long the police look away.";
     ROAD_BASE: "bribes" "clear_road_base_price" 5_000 [0, MONEY] 0 "dollars" "Clear the road: the price before the distance.";
-    ROAD_PER_METRE: "bribes" "clear_road_price_per_metre" 10 [0, 100_000] 0 "dollars a metre" "Clear the road: the price for each metre to your marker (straight line).";
+    ROAD_PER_METRE: "bribes" "clear_road_price_per_metre" 10 [0, 100_000] 0 "dollars par mètre" "Clear the road: the price for each metre to your marker (straight line).";
     ROAD_ROUND: "bribes" "clear_road_round_to" 500 [1, 1_000_000] 0 "dollars" "Clear the road: the price is rounded to the nearest multiple of this.";
     ROAD_MOST: "bribes" "clear_road_most_price" 60_000 [0, MONEY] 0 "dollars" "Clear the road: the highest price.";
-    ROAD_MIN_METRES: "bribes" "clear_road_min_metres" 100 [10, 10_000] 0 "metres" "Clear the road: how far away your marker must be at least.";
-    ROAD_TIME_SECONDS: "bribes" "clear_road_time_base_seconds" 60 [0, 600] 0 "seconds" "Clear the road: time you get before the distance.";
-    ROAD_TIME_SPEED: "bribes" "clear_road_time_metres_per_second" 10 [1, 50] 0 "metres a second" "Clear the road: you get one more second for each this many metres to your marker.";
-    ROAD_TIME_MOST: "bribes" "clear_road_time_most_minutes" 10 [1, 30] 0 "real minutes" "Clear the road: the most time you get.";
+    ROAD_MIN_METRES: "bribes" "clear_road_min_metres" 100 [10, 10_000] 0 "mètres" "Clear the road: how far away your marker must be at least.";
+    ROAD_TIME_SECONDS: "bribes" "clear_road_time_base_seconds" 60 [0, 600] 0 "secondes" "Clear the road: time you get before the distance.";
+    ROAD_TIME_SPEED: "bribes" "clear_road_time_metres_per_second" 10 [1, 50] 0 "mètres par seconde" "Clear the road: you get one more second for each this many metres to your marker.";
+    ROAD_TIME_MOST: "bribes" "clear_road_time_most_minutes" 10 [1, 30] 0 "minutes réelles" "Clear the road: the most time you get.";
 
     GUARD_DOORMAN_FEE: "bodyguards" "doorman_fee" 5_000 [0, MONEY] 0 "dollars" "Hire a doorman.";
-    GUARD_DOORMAN_WAGE: "bodyguards" "doorman_wage" 250 [0, DAILY] 0 "dollars a day" "A doorman's wage.";
+    GUARD_DOORMAN_WAGE: "bodyguards" "doorman_wage" 250 [0, DAILY] 0 "dollars par jour" "A doorman's wage.";
     GUARD_DETAIL_FEE: "bodyguards" "security_detail_fee" 20_000 [0, MONEY] 0 "dollars" "Hire a security detail.";
-    GUARD_DETAIL_WAGE: "bodyguards" "security_detail_wage" 750 [0, DAILY] 0 "dollars a day" "A security detail's wage.";
+    GUARD_DETAIL_WAGE: "bodyguards" "security_detail_wage" 750 [0, DAILY] 0 "dollars par jour" "A security detail's wage.";
     GUARD_CONTRACTOR_FEE: "bodyguards" "private_contractor_fee" 75_000 [0, MONEY] 0 "dollars" "Hire a private contractor.";
-    GUARD_CONTRACTOR_WAGE: "bodyguards" "private_contractor_wage" 2_500 [0, DAILY] 0 "dollars a day" "A private contractor's wage.";
+    GUARD_CONTRACTOR_WAGE: "bodyguards" "private_contractor_wage" 2_500 [0, DAILY] 0 "dollars par jour" "A private contractor's wage.";
 }
 
 /// Every number's built-in value, in TABLE's order.
@@ -324,10 +338,11 @@ fn quoted(line: &str) -> String {
     if clean.chars().count() > 60 { clean.chars().take(57).collect::<String>() + "..." } else { clean }
 }
 
-/// The value text of a key as a number: a leading `$` and the separators
-/// `,` and `_` are allowed; digits, one point and a sign otherwise.
+/// The value text of a key as a number: a leading or trailing `$` and the
+/// separators `,`, `_` and spaces are allowed ("$850,000", "850 000 $");
+/// digits, one point and a sign otherwise.
 fn number(text: &str) -> Option<f64> {
-    let t: String = text.trim().trim_start_matches('$').chars().filter(|c| *c != ',' && *c != '_').collect();
+    let t: String = text.trim().trim_start_matches('$').trim_end_matches('$').chars().filter(|c| *c != ',' && *c != '_' && !c.is_whitespace()).collect();
     let body = t.strip_prefix(['-', '+']).unwrap_or(&t);
     if body.is_empty() || body == "." || !body.chars().all(|c| c.is_ascii_digit() || c == '.') || body.matches('.').count() > 1 {
         return None;
@@ -361,7 +376,7 @@ pub(crate) fn parse(text: &str) -> Read {
         };
         let key = key.trim().to_ascii_lowercase();
         let Some(i) = TABLE.iter().position(|t| t.key == key) else {
-            faults.push(format!("line {n}: '{}' is not a key PandaMart knows; skipped", quoted(key.as_str())));
+            faults.push(format!("line {n}: '{}' is not a key JuiceMarket knows; skipped", quoted(key.as_str())));
             continue;
         };
         let t = &TABLE[i];
@@ -397,21 +412,21 @@ pub(crate) fn parse(text: &str) -> Read {
 /// in the sections' order.
 pub(crate) fn default_file() -> String {
     let mut s = String::new();
-    s.push_str("# PandaMart's numbers.\n");
+    s.push_str("# Les réglages de JuiceMarket.\n");
     s.push_str("#\n");
-    s.push_str("# To change a number, edit it after the = sign. Save the file, then start the game again.\n");
-    s.push_str("# Money is in whole dollars. Write 850000, not $850,000 (both are read). 0 makes a price free.\n");
-    s.push_str("# A number outside its range is set to the nearest end of the range.\n");
-    s.push_str("# If a line cannot be read, PandaMart uses its own number for that key. The game's log names the line.\n");
-    s.push_str("# To go back to PandaMart's own numbers, delete this file.\n");
-    s.push_str("# The numbers apply to the next start. Things you own stay yours.\n");
+    s.push_str("# Pour changer un nombre, modifie-le après le signe =. Enregistre le fichier, puis relance le jeu.\n");
+    s.push_str("# L'argent est en dollars entiers. Écris 850000, pas 850 000 $ (les deux sont lus). 0 rend un prix gratuit.\n");
+    s.push_str("# Un nombre hors de sa plage est ramené à la limite la plus proche.\n");
+    s.push_str("# Si une ligne ne peut pas être lue, JuiceMarket utilise sa propre valeur pour cette clé. Le journal du jeu indique la ligne.\n");
+    s.push_str("# Pour revenir aux valeurs de JuiceMarket, supprime ce fichier.\n");
+    s.push_str("# Les nombres s'appliquent au prochain lancement. Ce que tu possèdes reste à toi.\n");
     for (section, about) in SECTIONS {
         s.push_str(&format!("\n\n[{section}]\n"));
         for l in about.lines() {
             s.push_str(&format!("# {l}\n"));
         }
         for t in TABLE.iter().filter(|t| t.section == *section) {
-            s.push_str(&format!("\n# {} Unit: {}. Default {}. From {} to {}.\n", t.doc, t.unit, shown(t, t.default), shown(t, t.min), shown(t, t.max)));
+            s.push_str(&format!("\n# {} Unité : {}. Par défaut : {}. De {} à {}.\n", t.doc, t.unit, shown(t, t.default), shown(t, t.min), shown(t, t.max)));
             s.push_str(&format!("{} = {}\n", t.key, shown(t, t.default)));
         }
     }
@@ -512,7 +527,7 @@ pub(crate) fn count(n: i64, one: &str, many: &str) -> String {
 /// A small number as a word, as the texts had it ("up to two days");
 /// larger ones as numerals.
 pub(crate) fn word(n: i64) -> String {
-    const WORDS: [&str; 13] = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+    const WORDS: [&str; 13] = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze"];
     usize::try_from(n).ok().and_then(|i| WORDS.get(i)).map_or_else(|| n.to_string(), |w| (*w).to_owned())
 }
 
@@ -525,7 +540,7 @@ pub(crate) fn fill(text: &str) -> String {
 /// A price in a list row's name, short: "$25k" for whole thousands, else
 /// "$7,500" (the rows' names are cut at 31 characters).
 pub(crate) fn short_money(v: u32) -> String {
-    if v >= 1000 && v % 1000 == 0 { format!("${}k", v / 1000) } else { crate::shopmoney::money(i64::from(v)) }
+    if v >= 1000 && v % 1000 == 0 { format!("{} k$", v / 1000) } else { crate::shopmoney::money(i64::from(v)) }
 }
 
 /// [h, m, s] for the title's ADD_TO_CLOCK_TIME from in-game minutes.
@@ -573,8 +588,24 @@ mod tests {
     fn the_shipped_file_is_the_default_file() {
         // apps\larp\pandamart.ini is what the play folder ships; written by
         // `larp pandamart-ini apps\larp\pandamart.ini` after a change here.
-        let shipped = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../larp/pandamart.ini")).expect("apps/larp/pandamart.ini");
-        assert!(shipped.replace("\r\n", "\n") == default_file(), "apps/larp/pandamart.ini is not the default file: write it again");
+        let shipped = include_str!("../juicemarket.ini").to_owned();
+        assert!(shipped.replace("\r\n", "\n") == default_file(), "apps/larp/juicemarket.ini is not the default file: write it again");
+    }
+
+    #[test]
+    fn french_money_is_read() {
+        let r = parse("[homes]\nvice_seven_condo = 900 000 $\npegassi_penthouse = $2,000,000\n");
+        assert_eq!(r.values[K::HOME_VICE_SEVEN_CONDO as usize], 900_000.0);
+        assert_eq!(r.values[K::HOME_PEGASSI_PENTHOUSE as usize], 2_000_000.0);
+    }
+
+    #[test]
+    fn rentals_are_read_and_bounded() {
+        let r = parse("[rentals]\nrent_key_lento_house = 5000\nresale_percent = 150\n");
+        assert_eq!(r.values[K::RENT_KEY_LENTO_HOUSE as usize], 5000.0);
+        assert_eq!(r.values[K::RESALE_PERCENT as usize], 100.0);
+        assert_eq!(r.values[K::RENT_WAIT_DAYS as usize], 2.0);
+        assert_eq!(r.values[K::RENT_PEGASSI_PENTHOUSE as usize], 25_000.0);
     }
 
     #[test]
@@ -655,12 +686,13 @@ mod tests {
     fn texts() {
         assert_eq!(count(1, "minute", "minutes"), "1 minute");
         assert_eq!(count(15, "minute", "minutes"), "15 minutes");
-        assert_eq!(word(2), "two");
+        assert_eq!(word(2), "deux");
+        assert_eq!(word(1), "un");
         assert_eq!(word(30), "30");
-        assert_eq!(fill("Eat: {meal} pass. Shower: {shower} pass."), "Eat: 15 minutes pass. Shower: 20 minutes pass.");
-        assert_eq!(short_money(25_000), "$25k");
-        assert_eq!(short_money(7_500), "$7,500");
-        assert_eq!(short_money(500), "$500");
+        assert_eq!(fill("Repas : {meal}. Douche : {shower}."), "Repas : 15 minutes. Douche : 20 minutes.");
+        assert_eq!(short_money(25_000), "25 k$");
+        assert_eq!(short_money(7_500), "7 500 $");
+        assert_eq!(short_money(500), "500 $");
         assert_eq!(clock(45), [0, 45, 0]);
         assert_eq!(clock(150), [2, 30, 0]);
     }

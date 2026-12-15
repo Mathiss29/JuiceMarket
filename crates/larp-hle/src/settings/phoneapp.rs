@@ -19,7 +19,8 @@ mod lotpage;
 
 use std::time::{Duration, Instant};
 
-use larp_gpu::phonescreen::{self as screen, Page, Row, RowKind};
+use larp_gpu::phonescreen::{self as screen, Layout, Page, Row, RowKind};
+use juicemarket_logic::{Dir, Screen, chips, grid_move, hints};
 
 use super::menu::{BACK, CONFIRM, DOWN, LEFT, NEXT_PAGE, PREV_PAGE, RIGHT, UP};
 use super::shop::{self, Detail};
@@ -40,13 +41,20 @@ const NOTICE_FOR: Duration = Duration::from_secs(7);
 /// bribes"; the bodyguards fit none of them, a sixth tab). A group in none of
 /// them goes on the first. LB/RB or left/right on the home page change tab.
 const TABS: [(&str, &[&str]); 6] = [
-    ("Vehicles", &["Cars", "Motorcycles & bicycles", "Trucks, vans & service", "Boats", "Helicopters", "Planes", "Private transport", "Other"]),
-    ("Homes", &["Garages", "Homes"]),
-    ("Businesses", &["Businesses"]),
-    ("Drugs", &["Empire"]),
-    ("Bribes", &["Bribes"]),
-    ("Guards", &["Bodyguards"]),
+    ("Véhicules", &["Voitures", "Motos et vélos", "Camions, vans et utilitaires", "Bateaux", "Hélicoptères", "Avions", "Transport privé", "Autres"]),
+    ("Maisons", &["Garages", "Maisons"]),
+    ("Entreprises", &["Entreprises"]),
+    ("Drogue", &["Empire"]),
+    ("Pots-de-vin", &["Pots-de-vin"]),
+    ("Gardes", &["Gardes du corps"]),
 ];
+
+/// Each home tile's icon (Segoe UI Symbol), in TABS' order.
+const TAB_ICONS: [char; 6] = ['\u{1F697}', '\u{1F3E0}', '\u{1F3EA}', '\u{1F33F}', '\u{1F6E1}', '\u{1F465}'];
+/// The home grid's columns.
+const GRID_COLS: usize = 2;
+/// The rows under the home grid: the price switch and the full list.
+const HOME_EXTRAS: usize = 2;
 
 /// The tab that holds group `name`.
 fn tab_of(name: &str) -> usize {
@@ -144,7 +152,7 @@ fn groups(by_price: bool) -> Vec<Group> {
         if d.is_some_and(|d| d.parent.is_some()) {
             continue;
         }
-        let (name, icon) = d.map_or(("Other".to_owned(), '\u{1F6CD}'), |d: &Detail| (d.group.clone(), d.icon));
+        let (name, icon) = d.map_or(("Autres".to_owned(), '\u{1F6CD}'), |d: &Detail| (d.group.clone(), d.icon));
         let at = match groups.iter().position(|g| g.name == name) {
             Some(at) => at,
             None => {
@@ -159,7 +167,7 @@ fn groups(by_price: bool) -> Vec<Group> {
     for g in &mut groups {
         // The empire and the bodyguards keep their own order (the summary
         // first, the bodyguards' tiers by price).
-        if g.name == "Empire" || g.name == "Bodyguards" {
+        if g.name == "Empire" || g.name == "Gardes du corps" {
             continue;
         }
         if by_price {
@@ -179,15 +187,8 @@ fn buttons(key: u32) -> Vec<u32> {
 }
 
 fn money(v: u64) -> String {
-    let digits = v.to_string();
-    let mut out = String::new();
-    for (i, c) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i) % 3 == 0 {
-            out.push(',');
-        }
-        out.push(c);
-    }
-    format!("${out}")
+    // JuiceMarket: the same French format as the rest of the mod.
+    juicemarket_logic::money(i64::try_from(v).unwrap_or(i64::MAX))
 }
 
 fn price_text(key: u32) -> String {
@@ -195,10 +196,10 @@ fn price_text(key: u32) -> String {
         return p;
     }
     match shop::price(key) {
-        _ if shop::free() => "Free".into(),
-        Some(0) => "No charge".into(),
+        _ if shop::free() => "Gratuit".into(),
+        Some(0) => "Gratuit".into(),
         Some(p) => money(p),
-        None => "Price at checkout".into(),
+        None => "Prix au paiement".into(),
     }
 }
 
@@ -253,7 +254,7 @@ fn actions(item: u32) -> Vec<Action> {
         let l = shop::live(key);
         let price = price_text(key);
         if l.disabled {
-            // The item's own "Owned": its price chip says it already.
+            // The item's own "Possédé": its price chip says it already.
             // (Also when its line would say the same twice: "Owned  Owned".)
             if key == item && (l.tag.is_none() || l.tag == l.button) {
                 continue;
@@ -262,61 +263,25 @@ fn actions(item: u32) -> Vec<Action> {
             continue;
         }
         let label = l.button.clone().unwrap_or_else(|| match price.as_str() {
-            "Free" | "No charge" => "Get it free".to_owned(),
-            _ => "Buy".to_owned(),
+            "Gratuit" => "L'obtenir gratuitement".to_owned(),
+            _ => "Acheter".to_owned(),
         });
         // (A free button says so in its label; a label with its price,
         // "Pay $11,000", has no chip repeating it.)
-        let value = (!matches!(price.as_str(), "Owned" | "Price at checkout" | "Free" | "No charge") && !label.contains(price.as_str())).then_some(price);
+        let value = (!matches!(price.as_str(), "Possédé" | "Prix au paiement" | "Gratuit") && !label.contains(price.as_str())).then_some(price);
         v.push(Action { key, label, value, enabled: true, detail: text(key) });
     }
     v
 }
 
-/// A line under a tab's only group: what the tab holds, plainly.
-fn tab_line(tab: &str) -> Option<&'static str> {
-    match tab {
-        "Homes" => Some("Vehicles you buy park in your garages. A home has its own map blip; hold Y at its door to go in."),
-        "Businesses" => Some("Premises with steady takings. Hold Y at the door of one you own to collect them. Owning one opens the Drugs tab."),
-        "Drugs" => Some("Operations make stock as game time passes. Load it at the door and sell it to a buyer."),
-        "Bribes" => Some("Arrangements with the police, paid by the job. Some prices depend on your wanted level or the distance to your map marker."),
-        "Guards" => Some("Armed people who follow you and fight anyone who attacks you. Up to three at a time."),
-        _ => None,
-    }
-}
 
-/// The groups whose listings have photos (a page without one says so).
-const PHOTO_GROUPS: [&str; 9] = ["Cars", "Motorcycles & bicycles", "Trucks, vans & service", "Boats", "Helicopters", "Planes", "Garages", "Homes", "Businesses"];
 
-/// The line at the foot of the first page and of an item's page.
-const FOOT: &str = "PandaMart Private Clients. Discretion is included in the price.";
 
-/// A group's line on the first page: how many are listed, then a dry word
-/// on the kind (the "private broker" voice, owner's choice 2026-12-13).
-fn count_line(group: &str, n: usize) -> String {
-    let clause = match group {
-        "Private transport" => "Your driver is discreet.",
-        "Cars" => "Clean papers, unclear history.",
-        "Motorcycles & bicycles" => "Light, quick, forgettable.",
-        "Trucks, vans & service" => "Nobody looks twice at a van.",
-        "Boats" => "The sea keeps no records.",
-        "Helicopters" => "Airspace by arrangement.",
-        "Planes" => "Flight plans are optional.",
-        "Garages" => "Roller doors. No questions.",
-        "Homes" => "The neighbours do not ask questions.",
-        "Businesses" => "Every one of them legitimate.",
-        "Empire" => "The less said, the better.",
-        "Bodyguards" => "They do not discuss their work.",
-        "Bribes" => "Strictly donations.",
-        _ => "Available on request.",
-    };
-    format!("{n} listed. {clause}")
-}
 
-/// The app's words for a state: "Owned" is "Yours".
+/// The app's words for a state: "Possédé" is "Yours".
 fn voice_word(s: &str) -> String {
-    match s.strip_prefix("Owned") {
-        Some(rest) => format!("Yours{rest}"),
+    match s.strip_prefix("Possédé") {
+        Some(rest) => format!("À toi{rest}"),
         None => s.to_owned(),
     }
 }
@@ -325,6 +290,8 @@ fn voice_word(s: &str) -> String {
 fn refused(text: &str) -> bool {
     let t = text.to_lowercase();
     t.contains("not bought") || t.contains("failed") || t.contains("refused") || t.contains("not paid") || t.contains("not enough")
+        // JuiceMarket's French notices.
+        || ["non acheté", "refusé", "pas assez", "impossible", "n'a pas pu", "rien récupéré", "rien déposé", "rien retiré", "loyer non récupéré"].iter().any(|w| t.contains(w))
 }
 
 /// `text` with every "$<digits>" given thousands commas (the shop's status
@@ -825,46 +792,73 @@ fn act_on(act: u32) {
         let at_text;
         match a.level {
             Level::Home => {
-                // The tab's groups, then the price row, then the old text list.
-                // Left/right and the bumpers change tab.
-                if act & (LEFT | PREV_PAGE) != 0 {
+                // JuiceMarket's grid: one tile a tab (`a.tab`), then the price
+                // switch and the full list under it (`a.home_at` 1 and 2; 0 is
+                // the grid). The arrows move in the grid, LB/RB step through it.
+                let dir = if act & UP != 0 { Some(Dir::Up) } else if act & DOWN != 0 { Some(Dir::Down) } else if act & LEFT != 0 { Some(Dir::Left) } else if act & RIGHT != 0 { Some(Dir::Right) } else { None };
+                if act & PREV_PAGE != 0 {
                     a.tab = (a.tab + TABS.len() - 1) % TABS.len();
                     a.home_at = 0;
-                } else if act & (RIGHT | NEXT_PAGE) != 0 {
+                } else if act & NEXT_PAGE != 0 {
                     a.tab = (a.tab + 1) % TABS.len();
                     a.home_at = 0;
-                }
-                let shown = on_tab(&groups, a.tab);
-                // (The price switch and the text list: on the Vehicles tab only.)
-                let extra = if a.tab == 0 { 2 } else { 0 };
-                let n = (shown.len() + extra).max(1);
-                a.home_at = a.home_at.min(n - 1);
-                if act & (UP | DOWN) != 0 {
-                    a.home_at = moved(a.home_at, n, act & (UP | DOWN));
-                } else if act & CONFIRM != 0 && extra > 0 && a.home_at == shown.len() {
+                } else if let Some(dir) = dir {
+                    if a.home_at == 0 {
+                        let to = grid_move(a.tab, TABS.len(), GRID_COLS, dir);
+                        if to == a.tab && dir == Dir::Down {
+                            a.home_at = 1;
+                        }
+                        a.tab = to;
+                    } else if dir == Dir::Up {
+                        a.home_at -= 1;
+                    } else if dir == Dir::Down {
+                        a.home_at = (a.home_at + 1).min(HOME_EXTRAS);
+                    }
+                } else if act & CONFIRM != 0 && a.home_at == 1 {
                     shop::set_free(!shop::free());
-                } else if act & CONFIRM != 0 && extra > 0 && a.home_at == shown.len() + 1 {
+                } else if act & CONFIRM != 0 && a.home_at == 2 {
                     PANEL.store(true, std::sync::atomic::Ordering::Release);
                     close_now = true;
-                } else if act & CONFIRM != 0 && a.home_at < shown.len() {
-                    a.group = shown[a.home_at];
-                    a.list_at = 1;
-                    a.level = Level::List;
+                } else if act & CONFIRM != 0 {
+                    let shown = on_tab(&groups, a.tab);
+                    match shown.first() {
+                        Some(&g) => {
+                            a.group = g;
+                            a.list_at = 1;
+                            a.level = Level::List;
+                        }
+                        None => {
+                            let why = if TABS[a.tab].0 == "Drogue" { "Achète d'abord une entreprise : les opérations apparaîtront ici." } else { "Rien en vente ici pour le moment." };
+                            a.notice = Some((why.to_owned(), Instant::now()));
+                        }
+                    }
                 } else if act & BACK != 0 {
                     close_now = true;
                 }
                 let tab = TABS[a.tab].0;
-                at_text = shown.get(a.home_at).map_or_else(|| if a.home_at == shown.len() { format!("{tab}: price") } else { format!("{tab}: text list") }, |&g| format!("{tab}: {}", groups[g].name));
+                at_text = match a.home_at {
+                    1 => "price".to_owned(),
+                    2 => "text list".to_owned(),
+                    _ => tab.to_owned(),
+                };
             }
             Level::List => {
                 let Some(g) = groups.get(a.group) else {
                     a.level = Level::Home;
                     return;
                 };
-                // Row 0 sorts; the items follow.
+                // Row 0 sorts; the items follow. LB/RB: the next shelf of the
+                // same tile (Voitures, Motos...), when it has more than one.
                 let n = g.items.len() + 1;
                 a.list_at = a.list_at.min(n - 1);
-                if act & moves != 0 {
+                let shelves = on_tab(&groups, tab_of(&g.name));
+                let at_shelf = shelves.iter().position(|&i| i == a.group);
+                if act & (PREV_PAGE | NEXT_PAGE) != 0 && shelves.len() > 1 && at_shelf.is_some() {
+                    let k = at_shelf.unwrap_or(0);
+                    let k = if act & PREV_PAGE != 0 { (k + shelves.len() - 1) % shelves.len() } else { (k + 1) % shelves.len() };
+                    a.group = shelves[k];
+                    a.list_at = 1;
+                } else if act & moves != 0 {
                     a.list_at = moved(a.list_at, n, act);
                 } else if act & CONFIRM != 0 && a.list_at == 0 {
                     a.by_price = !a.by_price;
@@ -876,7 +870,9 @@ fn act_on(act: u32) {
                     }
                 } else if act & BACK != 0 {
                     a.level = Level::Home;
+                    a.home_at = 0;
                 }
+                let g = groups.get(a.group).unwrap_or(g);
                 at_text = if a.list_at == 0 { "sort".to_owned() } else { g.items.get(a.list_at - 1).map_or(String::new(), |i| i.1.clone()) };
             }
             Level::Item => {
@@ -898,10 +894,10 @@ fn act_on(act: u32) {
                         let name = groups.iter().flat_map(|g| &g.items).find(|i| i.0 == a.item).map_or_else(|| title_of(a.item), |i| i.1.clone());
                         shop::ask(x.key);
                         let what = match &x.value {
-                            Some(v) => format!("{} for {v}", x.label.to_lowercase()),
+                            Some(v) => format!("{} pour {v}", x.label.to_lowercase()),
                             None => x.label.to_lowercase(),
                         };
-                        a.notice = Some((format!("{name}: {what}..."), Instant::now()));
+                        a.notice = Some((format!("{name} : {what}…"), Instant::now()));
                         tracing::info!("phone shop: asked for {name} ({:#x}): {}", x.key, x.label);
                     }
                 } else if act & BACK != 0 {
@@ -971,89 +967,65 @@ fn redraw() {
             let grid = home_slot.is_some();
             let ring_off = if grid { None } else { chosen() };
             let selected = if grid { cursor() == home_slot } else { ring_off.is_some() };
-            return (a.icon && on_home()).then(|| Page { title: "PandaMart".into(), home_icon: true, home_slot, home_selected: selected, ring_off, game_ring: grid, no_badge: grid || dpad(), ..Page::default() });
+            return (a.icon && on_home()).then(|| Page { title: "JuiceMarket".into(), home_icon: true, home_slot, home_selected: selected, ring_off, game_ring: grid, no_badge: grid || dpad(), ..Page::default() });
         }
         let notice = a.notice.as_ref().map(|(t, _)| t.clone());
         let notice_refused = notice.as_deref().is_some_and(refused);
         if a.lot.open { return Some(lotpage::page(a, cash, notice, notice_refused)); }
         let page = match a.level {
             Level::Home => {
-                // Each group shows a photo of one of its items.
-                let photo = |g: &Group| g.items.iter().find_map(|(k, _)| details.iter().find(|d| d.key == *k).and_then(|d| d.picture.clone()).filter(|p| p.exists()));
-                let shown = on_tab(&groups, a.tab);
-                let mut rows: Vec<Row> = shown
+                // JuiceMarket's grid: one tile a tab, with its icon and the
+                // number of listings in its groups; the price switch and the
+                // full list under it.
+                let mut rows: Vec<Row> = TABS
                     .iter()
-                    .map(|&i| &groups[i])
-                    .map(|g| Row { detail: Some(count_line(&g.name, g.items.len())), more: true, thumb: photo(g), ..Row::item(None, g.name.clone()) })
-                    .collect();
-                // An empty tab says why (the operations show once a business is owned).
-                let empty = rows.is_empty();
-                if empty {
-                    let why = if TABS[a.tab].0 == "Drugs" { "These are offered to business owners only. Buy a business first, and the operations show here." } else { "Nothing on offer here at present." };
-                    rows.push(Row { detail: Some(why.into()), ..Row::of(RowKind::Note, None, "") });
-                }
-                // A tab with one or two groups: a photo across the page and a line
-                // on what the tab is for (run 1092: the page stood mostly empty).
-                // (Another of its photos than the row's own, where it has one.)
-                let hero = (a.tab != 0 && (1..=2).contains(&shown.len()))
-                    .then(|| {
-                        let g = &groups[shown[0]];
-                        g.items.iter().filter_map(|(k, _)| details.iter().find(|d| d.key == *k).and_then(|d| d.picture.clone()).filter(|p| p.exists())).nth(1).or_else(|| photo(g))
+                    .enumerate()
+                    .map(|(t, (name, _))| {
+                        let n: usize = on_tab(&groups, t).iter().map(|&g| groups[g].items.len()).sum();
+                        Row { detail: Some(if n == 1 { "1 article".to_owned() } else { format!("{n} articles") }), ..Row::item(Some(TAB_ICONS[t]), *name) }
                     })
-                    .flatten();
-                if a.tab != 0 && (1..=2).contains(&shown.len()) {
-                    if let Some(line) = tab_line(TABS[a.tab].0) {
-                        rows.push(Row { detail: Some(line.into()), ..Row::of(RowKind::Note, None, "") });
-                    }
-                }
-                if a.tab == 0 {
-                    rows.push(Row {
-                        detail: Some("Press A to switch".into()),
-                        value: Some(if shop::free() { "Free".into() } else { "Game's price".into() }),
-                        ..Row::item(None, "Price")
-                    });
-                    rows.push(Row { detail: Some("Every listing on one plain page".into()), more: true, ..Row::item(None, "The full list") });
-                }
-                let chosen = a.home_at + usize::from(empty);
+                    .collect();
+                rows.push(Row { value: Some(if shop::free() { "Gratuit".into() } else { "Du jeu".into() }), detail: Some("A pour changer".into()), ..Row::item(None, "Prix") });
+                rows.push(Row { detail: Some("Tous les articles sur une page".into()), more: true, ..Row::item(None, "Liste complète") });
+                let chosen = if a.home_at == 0 { a.tab } else { TABS.len() + a.home_at - 1 };
                 Page {
-                    title: "PandaMart".into(),
-                    title_mark: true,
+                    title: "JuiceMarket".into(),
                     back: true,
-                    back_to: Some("Phone".into()),
-                    kicker: Some("Private Clients".into()),
-                    footer: Some(FOOT.into()),
+                    back_to: Some("Téléphone".into()),
                     chosen: Some(chosen.min(rows.len() - 1)),
                     rows,
                     notice,
                     notice_refused,
                     money: cash,
-                    tabs: TABS.iter().map(|t| t.0.to_owned()).collect(),
-                    tab: a.tab,
-                    picture: hero,
+                    layout: Layout::Grid { cols: GRID_COLS as u8 },
+                    hints: Some(hints(Screen::Home).into()),
                     ..Page::default()
                 }
             }
             Level::List => {
                 let g = groups.get(a.group)?;
-                let mut rows = vec![Row { value: Some(if a.by_price { "By price".into() } else { "A to Z".into() }), ..Row::item(None, "Sort") }];
+                let mut rows = vec![Row { value: Some(if a.by_price { "Par prix".into() } else { "De A à Z".into() }), ..Row::item(None, "Tri") }];
                 rows.extend(g.items.iter().map(|(key, name)| {
                     let live = shop::live(*key);
                     let price = price_text(*key);
-                    // "Owned" as a second line ("Owned" in the price chip
+                    // "Possédé" as a second line ("Possédé" in the price chip
                     // already says it): no badge beside the name.
-                    let owned = live.tag.clone().filter(|_| price != "Owned").map(|t| voice_word(&t));
+                    let owned = live.tag.clone().filter(|_| price != "Possédé").map(|t| voice_word(&t));
                     let thumb = details.iter().find(|d| d.key == *key).and_then(|d| d.picture.clone()).filter(|p| p.exists());
                     // "Yours" faint at the right, not a price.
-                    let (value, tag) = if price.starts_with("Owned") { (None, Some(voice_word(&price))) } else { (Some(price), None) };
+                    let (value, tag) = if price.starts_with("Possédé") { (None, Some(voice_word(&price))) } else { (Some(price), None) };
                     Row { value, tag, detail: owned, thumb, ..Row::item(None, name.clone()) }
                 }));
                 if g.items.is_empty() {
-                    rows.push(Row { detail: Some("Nothing on offer here at present.".into()), ..Row::of(RowKind::Note, None, "") });
+                    rows.push(Row { detail: Some("Rien en vente ici pour le moment.".into()), ..Row::of(RowKind::Note, None, "") });
                 }
                 let n = g.items.len();
-                let footer = Some(if a.list_at == 0 { "Prices are final. So is everything else.".to_owned() } else { format!("{} of {}", a.list_at, n) });
-                let kicker = Some(if n == 1 { "1 listing".to_owned() } else { format!("{n} listings") });
-                Page { title: g.name.clone(), back: true, back_to: Some("PandaMart".into()), kicker, chosen: Some(a.list_at.min(rows.len() - 1)), rows, notice, notice_refused, footer, money: cash, ..Page::default() }
+                let kicker = Some(if n == 1 { "1 article".to_owned() } else { format!("{n} articles") });
+                // The tile's other shelves as tabs (LB/RB), when it has more than one.
+                let shelves = on_tab(&groups, tab_of(&g.name));
+                let (tabs, tab) = if shelves.len() > 1 { (shelves.iter().map(|&i| groups[i].name.clone()).collect(), shelves.iter().position(|&i| i == a.group).unwrap_or(0)) } else { (Vec::new(), 0) };
+                let has_tabs = !tabs.is_empty();
+                Page { title: g.name.clone(), back: true, back_to: Some("JuiceMarket".into()), kicker, chosen: Some(a.list_at.min(rows.len() - 1)), rows, notice, notice_refused, tabs, tab, hints: Some(hints(Screen::List { tabs: has_tabs }).into()), money: cash, ..Page::default() }
             }
             Level::Item => {
                 let name = groups.iter().flat_map(|g| &g.items).find(|i| i.0 == a.item).map_or_else(|| title_of(a.item), |i| i.1.clone());
@@ -1081,80 +1053,87 @@ fn redraw() {
                 // (A price a button's label says, "Pay $11,000", is not shown
                 // again at the top: the price once.)
                 // (Nor when the item's own button is there: "Buy  $6,000,000",
-                // "Get it free". Run 1091 showed the price twice.)
+                // "L'obtenir gratuitement". Run 1091 showed the price twice.)
                 let on_button = all.iter().any(|x| x.enabled && (x.key == a.item || x.label.contains(price.as_str())));
                 // (An owned item whose text already says it is his has no
                 // "Yours" row as well.)
-                let says_owned = price.starts_with("Owned") && (about.contains(" is yours") || about.contains("You own"));
+                let says_owned = price.starts_with("Possédé") && (about.contains(" is yours") || about.contains("You own") || about.contains("est à toi") || about.contains("Ceci est à toi") || about.contains("Tu en possèdes"));
                 // (An owned vehicle's count is in its lines.)
                 // The serif sales line, then the facts: the price (when no
                 // button says it), the item's own lines, and for a home the
                 // previous owner.
                 let group_name = d.map_or(String::new(), |d| d.group.clone());
                 let about_lc = about.to_lowercase();
-                let mut rows = vec![Row { detail: Some(about), ..Row::of(RowKind::Note, None, "") }];
-                // (Not on a bribe's page: its price comes with the asking, on
-                // its button; the catalogue's lent price would mislead.)
-                // (Nor when a fact row says the same: run 1092's Summary read
-                // "Status 1 of 5" over "Operations owned 1 of 5".)
+                // JuiceMarket's sheet: the price large under the photo, the
+                // facts as chips, the buttons (the first one the main action),
+                // then the text and the remaining facts.
                 let repeated = states.iter().any(|(_, v)| *v == price);
-                if !on_button && !says_owned && !repeated && group_name != "Bribes" {
-                    // "Price" only over money; a count is a state ("0 of 3"
-                    // bodyguards hired: on the payroll); "Yours" is a status.
-                    let money_like = price.starts_with('$') || matches!(price.as_str(), "Free" | "No charge" | "Price at checkout");
-                    let label = if money_like { "Price" } else if group_name == "Bodyguards" { "On the payroll" } else { "Status" };
-                    rows.push(Row { value: Some(voice_word(&price)), ..Row::of(RowKind::State, None, label) });
+                let money_like = price.contains('$') || matches!(price.as_str(), "Gratuit" | "Prix au paiement");
+                // (On the sheet the price shows large even with a Buy button:
+                // the button then says only "Acheter".)
+                let show_price = !says_owned && !repeated && group_name != "Pots-de-vin" && !(on_button && !money_like);
+                let big_price = (show_price && money_like).then(|| price.clone());
+                let mut facts: Vec<(String, String)> = Vec::new();
+                if show_price && !money_like {
+                    let label = if group_name == "Gardes du corps" { "En service" } else { "Statut" };
+                    facts.push((label.to_owned(), voice_word(&price)));
                 }
-                for (label, value) in &states {
-                    rows.push(Row { value: Some(voice_word(value)), ..Row::of(RowKind::State, None, label.clone()) });
+                facts.extend(states.iter().map(|(l, v)| (l.clone(), voice_word(v))));
+                let chip_list = chips(&facts, None);
+                let mut rows: Vec<Row> = Vec::new();
+                let enabled: Vec<&Action> = all.iter().filter(|x| x.enabled).collect();
+                for x in &enabled {
+                    let value = x.value.clone().filter(|v| big_price.as_deref() != Some(v.as_str()));
+                    rows.push(Row { value, ..Row::of(RowKind::Button, None, x.label.clone()) });
                 }
-                if group_name == "Homes" && d.is_some_and(|d| d.parent.is_none()) {
-                    rows.push(Row { value: Some("Unavailable for comment".into()), ..Row::of(RowKind::State, None, "Previous owner") });
+                // What the chosen button does (a fixture, an upgrade), under the buttons.
+                if let Some(text) = enabled.get(a.item_at.min(enabled.len().saturating_sub(1))).and_then(|x| x.detail.clone()) {
+                    rows.push(Row { detail: Some(text), ..Row::of(RowKind::Note, None, "") });
+                }
+                if !about.trim().is_empty() {
+                    rows.push(Row { detail: Some(about), ..Row::of(RowKind::Note, None, "") });
+                }
+                for (label, value) in facts.iter().skip(chip_list.len()) {
+                    rows.push(Row { value: Some(value.clone()), ..Row::of(RowKind::State, None, label.clone()) });
+                }
+                if group_name == "Maisons" && d.is_some_and(|d| d.parent.is_none()) {
+                    rows.push(Row { value: Some("Injoignable".into()), ..Row::of(RowKind::State, None, "Ancien propriétaire") });
                 }
                 for (label, value, most, text) in &live.bars {
                     rows.push(Row { value: Some(text.clone()), fill: if *most == 0 { 0.0 } else { *value as f32 / *most as f32 }, ..Row::of(RowKind::Bar, None, label.clone()) });
                 }
-                // Buttons first (the cursor's), then the lines of state.
-                let first_button = rows.len();
-                let enabled: Vec<&Action> = all.iter().filter(|x| x.enabled).collect();
-                for x in &enabled {
-                    rows.push(Row { value: x.value.clone(), detail: x.detail.clone(), ..Row::of(RowKind::Button, None, x.label.clone()) });
-                }
                 for x in all.iter().filter(|x| !x.enabled) {
-                    // (A state the text already says is not said again, and one
-                    // named as the page is "Status": run 1092's "Clear wanted
-                    // level  Not wanted" under "You are not wanted.")
+                    // (A state the text already says is not said again.)
                     let value = x.value.as_deref().map(voice_word);
-                    if value.as_deref().is_some_and(|v| !v.starts_with('$') && about_lc.contains(&v.to_lowercase())) {
+                    if value.as_deref().is_some_and(|v| !v.contains('$') && about_lc.contains(&v.to_lowercase())) {
                         continue;
                     }
-                    let label = if x.label == name { "Status".to_owned() } else { voice_word(&x.label) };
+                    let label = if x.label == name { "Statut".to_owned() } else { voice_word(&x.label) };
                     rows.push(Row { value, ..Row::of(RowKind::State, None, label) });
                 }
-                let chosen = (!enabled.is_empty()).then(|| first_button + a.item_at.min(enabled.len() - 1));
-                // "Listing 3 of 9 Â· Homes": its place in its group's list.
-                let kicker = groups.iter().find_map(|g| g.items.iter().position(|i| i.0 == a.item).map(|at| format!("Listing {} of {} \u{b7} {}", at + 1, g.items.len(), g.name)))
+                let chosen = (!enabled.is_empty()).then(|| a.item_at.min(enabled.len() - 1));
+                let buy = enabled.first().is_some_and(|x| x.key == a.item);
+                // "Article 3 sur 9 · Maisons": its place in its group's list.
+                let kicker = groups.iter().find_map(|g| g.items.iter().position(|i| i.0 == a.item).map(|at| format!("Article {} sur {} \u{b7} {}", at + 1, g.items.len(), g.name)))
                     .or_else(|| (!group_name.is_empty()).then(|| group_name.clone()));
-                // (A page a button opened goes back to its owner's page, named:
-                // run 1092's "Back" over Customize, Crew and Upgrades.)
+                // (A page a button opened goes back to its owner's page, named.)
                 let parent_name = d.and_then(|d| d.parent).map(|p| groups.iter().flat_map(|g| &g.items).find(|i| i.0 == p).map_or_else(|| title_of(p), |i| i.1.clone()));
-                let back_to = parent_name.or_else(|| groups.iter().find(|g| g.items.iter().any(|i| i.0 == a.item)).map(|g| g.name.clone())).or_else(|| Some("Back".into()));
+                let back_to = parent_name.or_else(|| groups.iter().find(|g| g.items.iter().any(|i| i.0 == a.item)).map(|g| g.name.clone())).or_else(|| Some("Retour".into()));
                 Page {
                     title: name,
                     back: true,
                     back_to,
                     kicker,
-                    footer: Some(FOOT.into()),
                     chosen,
                     rows,
                     picture: d.and_then(|d| d.picture.clone()),
-                    picture2: d.and_then(|d| d.picture2.clone()),
-                    // (Where a photo is expected and there is none, a strip says
-                    // so; the page does not just start with its text.)
-                    no_picture: (d.is_some_and(|d| d.parent.is_none() && PHOTO_GROUPS.contains(&d.group.as_str()))).then(|| "No photograph on file.".to_owned()),
                     notice,
                     notice_refused,
                     money: cash,
+                    layout: Layout::Sheet,
+                    big_price,
+                    chips: chip_list,
+                    hints: Some(hints(Screen::Sheet { buy }).into()),
                     ..Page::default()
                 }
             }

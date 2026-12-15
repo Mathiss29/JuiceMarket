@@ -49,7 +49,7 @@ static REQUEST: Mutex<Option<(u32, u64)>> = Mutex::new(None);
 
 pub(crate) fn ask(key: u32) {
     if !crate::modsave::ready() || !menu::phone_app().0 || menu::screen() != menu::Screen::Home {
-        menu::status("Open PandaMart on your phone to call the valet.");
+        menu::status("Open JuiceMarket on your phone to call the valet.");
         return;
     }
     *REQUEST.lock().unwrap_or_else(|e| e.into_inner()) = Some((key, crate::modsave::generation()));

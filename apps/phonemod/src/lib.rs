@@ -11,6 +11,8 @@
 
 #[path = "../../larp/src/business.rs"]
 mod business;
+#[path = "../../larp/src/homerent.rs"]
+mod homerent;
 #[path = "../../larp/src/modaddr.rs"]
 mod modaddr;
 #[path = "../../larp/src/modsave.rs"]

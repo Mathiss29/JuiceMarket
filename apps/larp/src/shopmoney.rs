@@ -126,17 +126,9 @@ fn u64_at(b: &[u8], at: usize) -> u64 {
     b.get(at..at + 8).map_or(0, |c| u64::from_le_bytes(c.try_into().unwrap_or_default()))
 }
 
-/// Cash as the mod shows it: $1,234,567.
+/// Cash as the mod shows it (juicemarket-logic's format).
 pub(crate) fn money(v: i64) -> String {
-    let s = v.unsigned_abs().to_string();
-    let mut out = String::new();
-    for (n, c) in s.chars().enumerate() {
-        if n > 0 && (s.len() - n) % 3 == 0 {
-            out.push(',');
-        }
-        out.push(c);
-    }
-    format!("{}${out}", if v < 0 { "-" } else { "" })
+    juicemarket_logic::money(v)
 }
 
 /// Called by `shop::lend_costs` while it builds the longer cost table
@@ -729,7 +721,7 @@ unsafe fn purse(image: usize, inventory: u32, all: &[Item]) -> Purse {
 /// As `call`.
 unsafe fn cash_request(image: usize, inventory: u32, count: u32, cost: u32, best: Option<Item>, payers: &[[u32; 4]]) -> Result<u64, String> {
     let Some(best) = best else {
-        return Err("No bank account found. Nothing was taken.".into());
+        return Err("Aucun compte bancaire trouvé. Rien n'a été prélevé.".into());
     };
     let request_struct = crate::shop::add_struct_paid(CASH, count, best.parent, best.slot, cost, payers);
     // SAFETY: by contract; the struct is ours and lives on.
@@ -745,7 +737,7 @@ unsafe fn cash_request(image: usize, inventory: u32, count: u32, cost: u32, best
         best.count,
         if payers.is_empty() { "none".to_owned() } else { payers.iter().map(|g| format!("{:08x}:{:08x}", g[2], g[3])).collect::<Vec<_>>().join(", ") }
     );
-    if request == 0 { Err("The game refused the payment. Nothing was taken.".into()) } else { Ok(request) }
+    if request == 0 { Err("Le jeu a refusé le paiement. Rien n'a été prélevé.".into()) } else { Ok(request) }
 }
 
 /// A charge of `price` paid by `payer` (one stack), $1 of it given back
@@ -756,7 +748,7 @@ unsafe fn cash_request(image: usize, inventory: u32, count: u32, cost: u32, best
 unsafe fn charge_request(image: usize, inventory: u32, price: u32, into: Option<Item>, payer: [u32; 4]) -> Result<u64, String> {
     let at = CHARGE_AMOUNT_AT.load(Ordering::Relaxed);
     if at == 0 {
-        return Err("Payments are not ready yet. Try again in a moment.".into());
+        return Err("Les paiements ne sont pas encore prêts. Réessaie dans un instant.".into());
     }
     // SAFETY: our leaked entry; the title reads it while processing this request.
     unsafe {
@@ -1041,10 +1033,10 @@ impl Outcome {
     /// Why a charge failed, for the player.
     pub(crate) fn why(&self) -> String {
         match self.code {
-            NOT_ENOUGH => "not enough money".into(),
-            0 => "the game did not answer".into(),
+            NOT_ENOUGH => "pas assez d'argent".into(),
+            0 => "le jeu n'a pas répondu".into(),
             // The code is in the log.
-            _ => "the game refused the payment".into(),
+            _ => "le jeu a refusé le paiement".into(),
         }
     }
 }
@@ -1211,12 +1203,12 @@ unsafe fn next_part(image: usize, inventory: u32, remaining: i64, tries: &mut u3
                 let r = cash_request(image, inventory, 1, CHARGE_KEY, into.or(Some(w)), &[])?;
                 return Ok((r, w, remaining));
             }
-            return Err(format!("Not enough money. You are {} short.", money((remaining - have).max(1))));
+            return Err(format!("Pas assez d'argent. Il te manque {}.", money((remaining - have).max(1))));
         };
         let want = room(&to).min((remaining + 2 - to.count).max(1));
         let moved = move_value(image, inventory, &to, to.count + room(&to) + 1, &sources, want.max(1));
         if moved == 0 {
-            return Err("The game refused the payment.".into());
+            return Err("Le jeu a refusé le paiement.".into());
         }
         let to = Item { count: to.count + moved, ..to };
         send(to, tries)
@@ -1232,12 +1224,12 @@ unsafe fn next_part(image: usize, inventory: u32, remaining: i64, tries: &mut u3
 pub(crate) unsafe fn start(image: usize, inventory: u32, ask: Ask, who: &'static str) -> Result<u64, String> {
     let mut job = JOB.lock().unwrap_or_else(|e| e.into_inner());
     if job.is_some() {
-        return Err("Another payment is in progress. Try again in a moment.".into());
+        return Err("Un autre paiement est en cours. Réessaie dans un instant.".into());
     }
     // SAFETY: by contract, throughout.
     unsafe {
         if !lent(image) {
-            return Err("Payments are not ready yet. Try again in a moment.".into());
+            return Err("Les paiements ne sont pas encore prêts. Réessaie dans un instant.".into());
         }
         let all = stacks(image, inventory);
         let before = total(&all);
@@ -1248,11 +1240,11 @@ pub(crate) unsafe fn start(image: usize, inventory: u32, ask: Ask, who: &'static
             if let Some(delta) = buckme::change(c.count, ask) {
                 match ask {
                     Ask::Income(0) | Ask::Charge(0) => {}
-                    Ask::Income(_) if delta == 0 => return Err("Your BuckMe account is full.".into()),
+                    Ask::Income(_) if delta == 0 => return Err("Ton compte BuckMe est plein.".into()),
                     Ask::Charge(price) if -delta < i64::from(price) => deferred = Some((c, delta)),
                     _ => {
                         if !buckme::apply(image, inventory, c, delta) {
-                            return Err("Could not verify your BuckMe balance. Try again.".into());
+                            return Err("Impossible de vérifier ton solde BuckMe. Réessaie.".into());
                         }
                         let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
                         let after = before + delta;
@@ -1267,7 +1259,7 @@ pub(crate) unsafe fn start(image: usize, inventory: u32, ask: Ask, who: &'static
             p.into.sort_by_key(|item| item.guid != c.guid);
         }
         let (request, work) = match ask {
-            Ask::Income(0) => return Err("Nothing to pay.".into()),
+            Ask::Income(0) => return Err("Rien à payer.".into()),
             // A price of $0 (pandamart.ini can set one): done at once, as a
             // charge taken exactly; nothing is asked of the title.
             Ask::Charge(0) => {
@@ -1283,7 +1275,7 @@ pub(crate) unsafe fn start(image: usize, inventory: u32, ask: Ask, who: &'static
             Ask::Charge(price) => {
                 let have: i64 = p.mine.iter().map(|c| (c.count - 2).max(0)).sum();
                 if have < i64::from(price) {
-                    return Err(format!("Not enough money. You are {} short.", money(i64::from(price) - have)));
+                    return Err(format!("Pas assez d'argent. Il te manque {}.", money(i64::from(price) - have)));
                 }
                 // Tries for the one edited stack the title takes (a refusal
                 // costs one request, 30 ms); without it the money goes through

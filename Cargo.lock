@@ -212,12 +212,25 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
 
 [[package]]
+name = "jm-host-tests"
+version = "0.1.0"
+dependencies = [
+ "juicemarket-logic",
+ "tracing",
+]
+
+[[package]]
+name = "juicemarket-logic"
+version = "0.1.0"
+
+[[package]]
 name = "larp"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "blake3",
  "clap",
+ "juicemarket-logic",
  "larp-core",
  "larp-game",
  "larp-gpu",
@@ -292,6 +305,7 @@ name = "larp-hle"
 version = "0.1.0"
 dependencies = [
  "blake3",
+ "juicemarket-logic",
  "larp-core",
  "larp-deflate",
  "larp-formats",
@@ -498,6 +512,7 @@ checksum = "ccd077a3f06e5fc42b04bb59f70d5fe0cdb2c119eef0e240af7e287180ee23ba"
 name = "phonemod"
 version = "0.1.0"
 dependencies = [
+ "juicemarket-logic",
  "larp-core",
  "modsig",
  "phonemod-gpu",
@@ -520,6 +535,7 @@ dependencies = [
 name = "phonemod-hle"
 version = "0.1.0"
 dependencies = [
+ "juicemarket-logic",
  "modsig",
  "phonemod-gpu",
  "tracing",

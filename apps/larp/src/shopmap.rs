@@ -86,12 +86,16 @@ pub(crate) struct Marker {
 
 impl Marker {
     pub(crate) fn new(pin: Want, name: &str, status: Status) -> Self {
+        // JuiceMarket: a rented home says so on the map.
+        if status == Status::Owned && let Some(rent) = crate::homerent::map_suffix(pin.key) {
+            return Self { pin, name: format!("{name}{rent}"), status };
+        }
         let name = match (pin.key, status) {
             // The named vacation home uses the exact title on the deed.
             (crate::shopentry::BELVILLE, _) | (_, Status::Destination) => name.to_owned(),
-            (_, Status::Owned) => format!("{name} (Owned)"),
-            (_, Status::ForSale) => format!("{name} (For sale)"),
-            (_, Status::Locked) => format!("{name} (Locked)"),
+            (_, Status::Owned) => format!("{name} (possédée)"),
+            (_, Status::ForSale) => format!("{name} (à vendre)"),
+            (_, Status::Locked) => format!("{name} (verrouillée)"),
         };
         Self { pin, name, status }
     }

@@ -46,10 +46,10 @@ enum Kind {
 impl Kind {
     fn line(self) -> &'static str {
         match self {
-            Kind::Bed => "Hold Y   Sleep",
-            Kind::Fridge => "Hold Y   Eat",
-            Kind::Shower => "Hold Y   Shower",
-            Kind::Weights => "Hold Y   Work out",
+            Kind::Bed => "Hold Y   Dormir",
+            Kind::Fridge => "Hold Y   Manger",
+            Kind::Shower => "Hold Y   Se doucher",
+            Kind::Weights => "Hold Y   Faire du sport",
         }
     }
 }
@@ -449,7 +449,7 @@ unsafe fn step(image: usize, handler: usize, now: u64) {
             (Some((line, _)), _) => crate::shopprompt::offer(Source::Home, Some((0.0, line))),
             (None, Some((d, kind, owned, at))) => {
                 *PROMPT_AT.lock().unwrap_or_else(|e| e.into_inner()) = Some(at);
-                let line = if kind == Kind::Bed && owned { "Hold Y   Sleep and save" } else { kind.line() };
+                let line = if kind == Kind::Bed && owned { "Hold Y   Dormir et sauvegarder" } else { kind.line() };
                 crate::shopprompt::offer(Source::Home, Some((d, line.to_owned())));
                 if crate::shopprompt::pressed(Source::Home) {
                     // The bed: the wake time first (choose_step), then the
@@ -527,7 +527,7 @@ unsafe fn choose_step(image: usize, me: [u64; 2], pos: [f32; 3], now: u64) -> bo
             return true;
         }
         let (h, m) = (call(image + CLOCK_HOURS, &[])[0] as u32 % 24, call(image + CLOCK_MINUTES, &[])[0] as u32 % 60);
-        let line = format!("{}   Sleep until {}   Left/Right  Change   A  Sleep   B  Back", clock_text(h, m), clock_text(c.hour, 0));
+        let line = format!("{}   Dormir jusqu'à {}   Gauche/Droite  Changer   A  Dormir   B  Retour", clock_text(h, m), clock_text(c.hour, 0));
         crate::shopprompt::offer(Source::Home, Some((0.0, line)));
         true
     }
@@ -661,7 +661,7 @@ unsafe fn lie_step(image: usize, me: [u64; 2], pos: [f32; 3], now: u64) -> bool 
                         l.staged = now;
                         tracing::info!("home: B: he gets up before sleeping");
                         *WAKE.lock().unwrap_or_else(|e| e.into_inner()) = None;
-                        *NOTICE.lock().unwrap_or_else(|e| e.into_inner()) = Some(("You got up.".to_owned(), now + 2500));
+                        *NOTICE.lock().unwrap_or_else(|e| e.into_inner()) = Some(("Tu t'es levé.".to_owned(), now + 2500));
                         return true;
                     }
                     // Up again some other way, or gone: no sleep.
@@ -669,7 +669,7 @@ unsafe fn lie_step(image: usize, me: [u64; 2], pos: [f32; 3], now: u64) -> bool 
                         *g = None;
                         tracing::info!("home: he got up before sleeping");
                         *WAKE.lock().unwrap_or_else(|e| e.into_inner()) = None;
-                        *NOTICE.lock().unwrap_or_else(|e| e.into_inner()) = Some(("You got up.".to_owned(), now + 2500));
+                        *NOTICE.lock().unwrap_or_else(|e| e.into_inner()) = Some(("Tu t'es levé.".to_owned(), now + 2500));
                         return true;
                     }
                     Some(t) if now >= t + 3500 => {
@@ -910,7 +910,7 @@ unsafe fn save_nudge(image: usize, me: [u64; 2], now: u64) {
             _ => {
                 if crate::modsave::writes() > n.writes {
                     tracing::info!("home: the title saved after sleeping");
-                    *NOTICE.lock().unwrap_or_else(|e| e.into_inner()) = Some(("Game saved.".to_owned(), now + 3000));
+                    *NOTICE.lock().unwrap_or_else(|e| e.into_inner()) = Some(("Partie sauvegardée.".to_owned(), now + 3000));
                     *guard = None;
                 }
             }
@@ -933,7 +933,7 @@ pub(crate) fn ask_save() {
 pub(crate) unsafe fn drink(image: usize, me: [u64; 2]) -> String {
     // SAFETY: by contract.
     let line = unsafe { act(image, me, Kind::Fridge) };
-    if line.ends_with("restored.") { "You had a drink. Health restored.".to_owned() } else { "You had a drink.".to_owned() }
+    if line.ends_with("restored.") { "Tu as bu un verre. Santé restaurée.".to_owned() } else { "Tu as bu un verre.".to_owned() }
 }
 
 /// A meal from a home's housekeeper (shopstaff.rs): the fridge's Eat.
@@ -943,7 +943,7 @@ pub(crate) unsafe fn drink(image: usize, me: [u64; 2]) -> String {
 pub(crate) unsafe fn meal(image: usize, me: [u64; 2]) -> String {
     // SAFETY: by contract.
     let line = unsafe { act(image, me, Kind::Fridge) };
-    if line.ends_with("restored.") { "You had a meal. Health restored.".to_owned() } else { "You had a meal.".to_owned() }
+    if line.ends_with("restored.") { "Tu as mangé. Santé restaurée.".to_owned() } else { "Tu as mangé.".to_owned() }
 }
 
 /// Clear the same marks as a shower without advancing the clock.
@@ -1008,26 +1008,26 @@ unsafe fn act(image: usize, me: [u64; 2], kind: Kind) -> String {
                     call(image + ADD_TO_CLOCK_TIME, &[u64::from(d / 60), u64::from(d % 60), 0]);
                     heal();
                     tracing::info!("home: slept from {} until {} ({} min)", clock_text(h, m), clock_text(wake, 0), d);
-                    format!("You slept until {}.", clock_text(wake, 0))
+                    format!("Tu as dormi jusqu'à {}.", clock_text(wake, 0))
                 }
                 None => {
                     // (No hour chosen: shopconfig's sleep_hours.)
                     let h = crate::shopconfig::int(crate::shopconfig::K::SLEEP_HOURS);
                     call(image + ADD_TO_CLOCK_TIME, &[h as u64, 0, 0]);
                     heal();
-                    format!("You slept {}.", crate::shopconfig::count(h, "hour", "hours"))
+                    format!("Tu as dormi {}.", crate::shopconfig::count(h, "hour", "hours"))
                 }
             },
             Kind::Fridge => {
                 call(image + ADD_TO_CLOCK_TIME, &crate::shopconfig::clock(crate::shopconfig::int(crate::shopconfig::K::MEAL_MINUTES)));
                 heal();
                 // (Run 801: "Health restored" at full health, 198 of 198.)
-                if max > 0 && h0 < max as i32 { "You ate. Health restored.".to_owned() } else { "You ate.".to_owned() }
+                if max > 0 && h0 < max as i32 { "Tu as mangé. Santé restaurée.".to_owned() } else { "Tu as mangé.".to_owned() }
             }
             Kind::Shower => {
                 clean_up(image, me);
                 call(image + ADD_TO_CLOCK_TIME, &crate::shopconfig::clock(crate::shopconfig::int(crate::shopconfig::K::SHOWER_MINUTES)));
-                "You showered.".to_owned()
+                "Tu t'es douché.".to_owned()
             }
             Kind::Weights => {
                 let minutes = crate::shopconfig::count(crate::shopconfig::int(crate::shopconfig::K::WORKOUT_MINUTES), "minute", "minutes");
@@ -1036,8 +1036,8 @@ unsafe fn act(image: usize, me: [u64; 2], kind: Kind) -> String {
                 call(image + SET_PED_SWEAT, &[me[0], me[1], u64::from(100f32.to_bits())]);
                 // The stamina rank's gain, once an in-game day (shopfitness.rs).
                 match crate::shoprooms::fitness::train(image) {
-                    Some(gain) => format!("You worked out for {minutes}. {gain}"),
-                    None => format!("You worked out for {minutes}."),
+                    Some(gain) => format!("Tu as fait du sport pendant {minutes}. {gain}"),
+                    None => format!("Tu as fait du sport pendant {minutes}."),
                 }
             }
         };

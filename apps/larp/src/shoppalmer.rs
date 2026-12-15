@@ -61,6 +61,8 @@ impl Site {
 
     fn owns_with(self, count: impl Fn(u32) -> bool) -> bool {
         match self {
+            // JuiceMarket: the guards do not let the owner of a rented home in.
+            Self::Way(key) if crate::homerent::rented(key) => false,
             Self::Way(shopentry::BELVILLE) => shopentry::owned(shopentry::BELVILLE),
             Self::Way(key) => count(key),
             Self::Business(key) => business::owns(key),

@@ -832,7 +832,7 @@ pub(crate) fn live() -> (Vec<(u32, menu::Live)>, Vec<u32>) {
     let summary = if n == 0 || !ready {
         menu::Live { lines, disabled: true, price: Some(format!("{n} of {CAP}")), ..Default::default() }
     } else {
-        menu::Live { lines, button: Some(if s.wait { "Follow me".into() } else { "Wait here".into() }), price: Some("No charge".into()), ..Default::default() }
+        menu::Live { lines, button: Some(if s.wait { "Follow me".into() } else { "Wait here".into() }), price: Some("Gratuit".into()), ..Default::default() }
     };
     live.push((SUMMARY, summary));
     for (t, tier) in TIERS.iter().enumerate() {
@@ -870,7 +870,7 @@ pub(crate) fn ask(key: u32) {
     }
     if key == SUMMARY {
         if s.count() == 0 {
-            menu::status("You have no bodyguards. Hire one in PandaMart.");
+            menu::status("You have no bodyguards. Hire one in JuiceMarket.");
             return;
         }
         s.wait = !s.wait;
@@ -1719,7 +1719,7 @@ unsafe fn slot_step(image: usize, me: [u64; 2], pos: [f32; 3], my_car: Option<[u
                     }
                     let_go(image, b.ped);
                     s.bodies[i] = Body::none();
-                    s.say(format!("Your {} was killed. Hire a new one in PandaMart.", TIERS[t].one));
+                    s.say(format!("Your {} was killed. Hire a new one in JuiceMarket.", TIERS[t].one));
                     return;
                 }
                 if !ok {

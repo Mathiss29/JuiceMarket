@@ -112,7 +112,7 @@ pub(super) fn act(a: &mut App, act: u32) -> bool {
     let inv = lotlist::inventory();
     if b.open {
         b.input(&inv, act);
-    } else if inv.bays != 0 && shop::live(a.item).price.as_deref() == Some("Owned") {
+    } else if inv.bays != 0 && shop::live(a.item).price.as_deref() == Some("Possédé") {
         *b = Browser { open: true, at: if inv.cars.is_empty() { SEARCH } else { FIRST }, ..Browser::default() };
         a.notice = None;
     } else {

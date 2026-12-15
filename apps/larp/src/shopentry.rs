@@ -255,12 +255,20 @@ pub(crate) fn restore_deed(lines: &[String]) {
     NEW_DEED.store(true, Ordering::Release);
 }
 
+/// JuiceMarket: the vacation home sold (homerent.rs): its deed goes.
+pub(crate) fn sell_belville() {
+    if DEED.swap(false, Ordering::AcqRel) {
+        NEW_DEED.store(true, Ordering::Release);
+        tracing::info!("shop house: RASPUTIN's vacation home sold: mod deed {BELVILLE:08x} gone");
+    }
+}
+
 pub(crate) fn buy_belville(price: u32) {
     if !DEED.swap(true, Ordering::AcqRel) {
         crate::shoprooms::home_bought(BELVILLE);
         let paid = crate::shopmoney::money(i64::from(price));
         tracing::info!("shop house: done: RASPUTIN's vacation home: bought for {paid}, mod deed {BELVILLE:08x}");
-        larp_hle::settings::shop::status(format!("RASPUTIN's vacation home is now yours, for {paid}."));
+        larp_hle::settings::shop::status(format!("La maison de vacances de RASPUTIN est à toi, pour {paid}."));
     }
 }
 
@@ -443,6 +451,11 @@ fn within_belville(pos: [f32; 3]) -> bool {
 
 /// The home occupied via a mod door, or via a physical entrance in Belville.
 pub(crate) fn inside_home() -> Option<u32> {
+    // JuiceMarket: a rented home is not the player's to live in.
+    inside_home_any().filter(|k| !crate::homerent::rented(*k))
+}
+
+fn inside_home_any() -> Option<u32> {
     match STATE.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|s| &s.at) {
         // (Still in while the door area loads: the room's things stay until he goes.)
         Some(Where::Inside { i, .. } | Where::Leaving { i, .. }) if WAYS[*i].key == BELVILLE => owned(BELVILLE).then_some(BELVILLE),
@@ -556,7 +569,7 @@ unsafe fn step(image: usize, handler: usize, s: &mut State, now: u64) {
                 s.at = Where::Outside;
             }
         }
-        let walked_in = within_belville(pos) && owned(BELVILLE) && {
+        let walked_in = within_belville(pos) && owned(BELVILLE) && !crate::homerent::rented(BELVILLE) && {
             let p = place([-1443.49, 2993.86, 15.24, 0.0]);
             let home = call(image + GET_INTERIOR_AT_COORDS, &[p[0], p[1]])[0] as u32;
             home != 0 && call(image + GET_INTERIOR_FROM_ENTITY, &me)[0] as u32 == home
@@ -649,7 +662,7 @@ unsafe fn step(image: usize, handler: usize, s: &mut State, now: u64) {
         if matches!(s.at, Where::Inside { i, .. } | Where::Entering { i, .. } if matches!(WAYS[i].key, PENTHOUSE | BELVILLE) && (!ready || !s.owned[i])) {
             s.at = Where::Outside;
         }
-        if let Some(i) = owner.filter(|&i| WAYS[i].key == PENTHOUSE && (matches!(s.at, Where::Outside) || matches!(s.at, Where::Inside { i: j, .. } if i == j))) {
+        if let Some(i) = owner.filter(|&i| WAYS[i].key == PENTHOUSE && !crate::homerent::rented(PENTHOUSE) && (matches!(s.at, Where::Outside) || matches!(s.at, Where::Inside { i: j, .. } if i == j))) {
             let w = &WAYS[i];
             let on_foot = call(image + IN_ANY_VEHICLE, &[me[0], me[1], 0, 0, 0])[0] & 0xff == 0;
             let p = place(w.inside());
@@ -659,7 +672,7 @@ unsafe fn step(image: usize, handler: usize, s: &mut State, now: u64) {
                 // outside the room radius. Keep a manual way in even when
                 // this build has no registered door there. The next Leave
                 // must lead to the street, never back onto the balcony.
-                crate::shopprompt::offer(Source::Door, Some((0.0, format!("Hold Y   Enter {}", w.name))));
+                crate::shopprompt::offer(Source::Door, Some((0.0, format!("Hold Y   Entrer dans {}", w.name))));
                 if pressed {
                     if s.pinned != Some((i, shell)) {
                         if let Some((_, old)) = s.pinned.take().filter(|p| p.1 != 0) {
@@ -688,7 +701,7 @@ unsafe fn step(image: usize, handler: usize, s: &mut State, now: u64) {
             Where::Outside => {
                 let in_vehicle = call(image + IN_ANY_VEHICLE, &[me[0], me[1], 0, 0, 0])[0] & 0xff != 0;
                 let at_door = (0..WAYS.len())
-                    .filter(|i| !in_vehicle && s.owned[*i] && flat(pos, WAYS[*i].door()) < NEAR && (pos[2] - WAYS[*i].door()[2]).abs() < 3.0)
+                    .filter(|i| !in_vehicle && s.owned[*i] && !crate::homerent::rented(WAYS[*i].key) && flat(pos, WAYS[*i].door()) < NEAR && (pos[2] - WAYS[*i].door()[2]).abs() < 3.0)
                     .min_by(|a, b| flat(pos, WAYS[*a].door()).total_cmp(&flat(pos, WAYS[*b].door())));
                 // The interior is pinned once the player is within 40 m.
                 // The nearest one (run 100: two motel rooms 10 m apart; the
@@ -716,7 +729,7 @@ unsafe fn step(image: usize, handler: usize, s: &mut State, now: u64) {
                 }
                 match at_door {
                     Some(i) => {
-                        crate::shopprompt::offer(Source::Door, Some((flat(pos, WAYS[i].door()), format!("Hold Y   Enter {}", WAYS[i].name))));
+                        crate::shopprompt::offer(Source::Door, Some((flat(pos, WAYS[i].door()), format!("Hold Y   Entrer dans {}", WAYS[i].name))));
                         if pressed {
                             let mut interior = s.pinned.filter(|p| p.0 == i).map_or(0, |p| p.1);
                             if interior == 0 {
@@ -738,14 +751,14 @@ unsafe fn step(image: usize, handler: usize, s: &mut State, now: u64) {
                 }
             }
             Where::Entering { i, since, interior, from } => {
-                crate::shopprompt::offer(Source::Door, Some((0.0, format!("Entering {}.", WAYS[i].name))));
+                crate::shopprompt::offer(Source::Door, Some((0.0, format!("Entrée dans {}.", WAYS[i].name))));
                 let ready = interior != 0 && call(image + IS_INTERIOR_READY, &[interior as u32 as u64])[0] & 0xff != 0;
                 let furnished = crate::shoprooms::prepared(WAYS[i].key);
                 if ready && furnished || now >= since + READY_WAIT_MS {
                     put(image, me, WAYS[i].inside());
                     tracing::info!("shop entry: {} entered after {} ms (interior ready {ready})", WAYS[i].name, now - since);
                     s.shots.extend([now + 3000, now + 8000]);
-                    crate::shopprompt::offer(Source::Door, Some((0.0, format!("Hold Y   Leave {}", WAYS[i].name))));
+                    crate::shopprompt::offer(Source::Door, Some((0.0, format!("Hold Y   Sortir de {}", WAYS[i].name))));
                     s.at = Where::Inside { i, interior, from, since: now };
                 }
             }
@@ -760,13 +773,13 @@ unsafe fn step(image: usize, handler: usize, s: &mut State, now: u64) {
                 // kettlebell's included: run 552's hold beside one left.)
                 let reach = if crate::shophome::any_game_prompt_now(image) { 1.0 } else { NEAR };
                 if flat(pos, w.inside()) < reach && (pos[2] - w.inside()[2]).abs() < 3.0 {
-                    crate::shopprompt::offer(Source::Door, Some((flat(pos, w.inside()), format!("Hold Y   Leave {}", w.name))));
+                    crate::shopprompt::offer(Source::Door, Some((flat(pos, w.inside()), format!("Hold Y   Sortir de {}", w.name))));
                     if pressed {
                         let p = place(from);
                         call(image + REQUEST_COLLISION_AT_COORD, &[p[0], p[1]]);
                         let scene = call(image + LOAD_SCENE_SPHERE, &[p[0], p[1], u64::from(50f32.to_bits()), 0])[0] & 0xff != 0;
                         tracing::info!("shop entry: Y inside {}: the door area is loaded first (load scene started {scene})", w.name);
-                        crate::shopprompt::offer(Source::Door, Some((0.0, format!("Leaving {}.", w.name))));
+                        crate::shopprompt::offer(Source::Door, Some((0.0, format!("Sortie de {}.", w.name))));
                         s.at = Where::Leaving { i, since: now, from, scene };
                     }
                 } else {
@@ -796,7 +809,7 @@ unsafe fn step(image: usize, handler: usize, s: &mut State, now: u64) {
                     crate::shopprompt::offer(Source::Door, None);
                     s.at = Where::Outside;
                 } else {
-                    crate::shopprompt::offer(Source::Door, Some((0.0, format!("Leaving {}.", WAYS[i].name))));
+                    crate::shopprompt::offer(Source::Door, Some((0.0, format!("Sortie de {}.", WAYS[i].name))));
                 }
             }
         }

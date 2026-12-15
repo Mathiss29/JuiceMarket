@@ -400,7 +400,7 @@ fn available_slot(id: u32, used: &[u32]) -> Option<u32> {
 }
 
 fn no_parking() -> String {
-    "No free garage spot. Buy a garage or free a space first.".into()
+    "Aucune place libre au garage. Achète un garage ou libère une place d'abord.".into()
 }
 
 /// Every garage item at or below `guid` (`depth` levels), with the slots
@@ -583,6 +583,7 @@ extern "C" fn player_ped_id(context: *mut Context) {
             crate::shopbag::tick(image);
         }
         crate::business::tick(image, original);
+        crate::homerent::tick(image, original);
         crate::shopempire::tick(image, original);
         crate::shopmap::tick(image);
         // SAFETY: as above.
@@ -962,6 +963,8 @@ pub(crate) fn install(image: usize) {
         list.extend(crate::shoppacks::rows());
         // The businesses' privacy switches (business.rs).
         list.extend(crate::business::privacy_rows());
+        // JuiceMarket: each owned home's rent switch and sale (homerent.rs).
+        list.extend(crate::homerent::rows());
         // The yachts' crew rows (shopyacht.rs).
         list.extend(crate::shoprooms::yacht::rows());
         // The cruise ship's packs (shopcruise.rs).
@@ -976,7 +979,7 @@ pub(crate) fn install(image: usize) {
         list.extend(crate::shoprooms::lot::rows());
         list.extend(crate::shoprooms::rides::rows());
         let valet: Vec<_> = list.iter().filter_map(|e| crate::shopvalet::action_key(e.key)
-            .map(|key| Entry { key, name: format!("Call valet: {}", e.name) })).collect();
+            .map(|key| Entry { key, name: format!("Appeler le voiturier : {}", e.name) })).collect();
         list.extend(valet);
         // Business and operation upgrades (shopupgrades.rs).
         list.extend(crate::business::upgrades::rows());
@@ -984,6 +987,7 @@ pub(crate) fn install(image: usize) {
         larp_hle::settings::shop::offer(list);
         crate::modsave::install();
         crate::business::install();
+        crate::homerent::install();
         crate::shopempire::install();
         // The properties the mod makes into homes (shopentry.rs WAYS) show
         // the home's name; the game gives them none (run 89).
@@ -992,7 +996,7 @@ pub(crate) fn install(image: usize) {
         larp_hle::settings::shop::rename(homes);
         // The yachts' rows say what they are (the game names them by model).
         larp_hle::settings::shop::rename(crate::shoprooms::yacht::names());
-        larp_hle::settings::shop::status("Nothing bought yet.");
+        larp_hle::settings::shop::status("Rien d'acheté pour l'instant.");
         // Groups, lines and pictures for the phone app (shopphone.rs).
         crate::shopphone::install();
     }
@@ -1193,11 +1197,11 @@ unsafe fn buy_start(image: usize, key: u32) -> Result<Buy, String> {
     unsafe {
         let me = call(ORIGINAL.load(Ordering::Acquire), &[]);
         if me[0] == 0 && me[1] == 0 {
-            return Err("Wait until you are in the game world.".into());
+            return Err("Attends d'être dans le monde du jeu.".into());
         }
         let inventory = call(image + INVENTORY_ID_FROM_PED, &[me[0], me[1]])[0] as u32;
         if get_item(image, inventory, personal_storage()).is_none() {
-            return Err("This save has no garage the shop can use. Nothing was taken.".into());
+            return Err("Cette sauvegarde n'a aucun garage utilisable par la boutique. Rien n'a été prélevé.".into());
         }
         let mut top = personal_storage();
         while let Some(i) = get_item(image, inventory, top) {
@@ -1242,7 +1246,7 @@ unsafe fn buy_start(image: usize, key: u32) -> Result<Buy, String> {
             property = p.id;
         }
         if property == 0 {
-            return Err("Your garage was not found. Nothing was taken.".into());
+            return Err("Ton garage est introuvable. Rien n'a été prélevé.".into());
         }
         let mut cash = Vec::new();
         cash_items(image, inventory, top, 3, &mut cash);
@@ -1251,7 +1255,7 @@ unsafe fn buy_start(image: usize, key: u32) -> Result<Buy, String> {
         cash.sort_by_key(|c| (c.guid[0] == 0x8000_0000 && c.guid[2] == personal_storage()[2], c.count));
         tracing::info!("shop buy: {} cash stacks; the best: {:x?}", cash.len(), cash.iter().rev().take(4).map(|c| (c.guid, c.count)).collect::<Vec<_>>());
         let Some(payer) = cash.pop() else {
-            return Err("No bank account found. Nothing was taken.".into());
+            return Err("Aucun compte bancaire trouvé. Rien n'a été prélevé.".into());
         };
         cash.drain(..cash.len().saturating_sub(3));
         let had = children(image, inventory, personal_storage()).into_iter().map(|c| c.guid).collect();
@@ -1277,11 +1281,11 @@ unsafe fn buy_start(image: usize, key: u32) -> Result<Buy, String> {
         tracing::info!("shop buy: item {key:#x}: cost keys {keys:x?}");
         if keys.is_empty() {
             // Runs 52 and 53: asked for with any cost or none, it is refused.
-            return Err("This vehicle is not for sale. Nothing was taken.".into());
+            return Err("Ce véhicule n'est pas à vendre. Rien n'a été prélevé.".into());
         }
         let paid = PAID.lock().unwrap_or_else(|e| e.into_inner()).is_some_and(|p| p.0 == key);
         if paid && !keys.contains(&FREE_KEY) {
-            return Err("This vehicle cannot be delivered. Nothing was taken.".into());
+            return Err("Ce véhicule ne peut pas être livré. Rien n'a été prélevé.".into());
         }
         let free_key = (menu::free() || paid) && keys.contains(&FREE_KEY);
         {
@@ -1304,7 +1308,7 @@ unsafe fn buy_start(image: usize, key: u32) -> Result<Buy, String> {
         let request = call(image + ADD_REQUEST, &[u64::from(inventory), add_struct(key, Some(payer.guid)) as u64])[0] & 0xffff_ffff;
         tracing::info!("shop buy: item {key:#x}: add request {request:#x}, paying from {:08x}:{:08x} ({}), garage {:08x}:{:08x} slot {slot:#x} property {property:#x}", payer.guid[2], payer.guid[3], payer.count, garage[2], garage[3]);
         if request == 0 {
-            return Err("The game refused the purchase.".into());
+            return Err("Le jeu a refusé l'achat.".into());
         }
         Ok(Buy { step: Step::Add { had }, inventory, key, request, since: Instant::now(), bought: [0; 4], garage, slot, property, vehicle_type, paid_from: payer.guid, cash_before: payer.count, cash_at: (payer.parent, payer.slot), free: menu::free() && !free_key, payers: cash })
     }
@@ -1370,7 +1374,7 @@ pub(crate) unsafe fn free_garage_spot(image: usize, inventory: u32) -> Option<([
 /// As `call`.
 unsafe fn buy_again(image: usize, b: &mut Buy) -> Result<bool, String> {
     let Some(payer) = b.payers.pop() else {
-        return Err("The game refused the purchase. Nothing was taken.".into());
+        return Err("Le jeu a refusé l'achat. Rien n'a été prélevé.".into());
     };
     // SAFETY: by contract.
     b.request = unsafe { call(image + ADD_REQUEST, &[u64::from(b.inventory), add_struct(b.key, Some(payer.guid)) as u64])[0] } & 0xffff_ffff;
@@ -1379,7 +1383,7 @@ unsafe fn buy_again(image: usize, b: &mut Buy) -> Result<bool, String> {
     b.cash_before = payer.count;
     b.cash_at = (payer.parent, payer.slot);
     b.since = Instant::now();
-    if b.request == 0 { Err("The game refused the purchase.".into()) } else { Ok(false) }
+    if b.request == 0 { Err("Le jeu a refusé l'achat.".into()) } else { Ok(false) }
 }
 
 /// Fresh garage data for a purchase. A parked car may have an owner,
@@ -1431,7 +1435,7 @@ unsafe fn buy_next(image: usize, b: &mut Buy) -> Result<bool, String> {
                     if b.since.elapsed().as_secs() < 3 {
                         return Ok(false);
                     }
-                    return Err("The game did not confirm the garage spot. Check My Vehicles before trying again.".into());
+                    return Err("Le jeu n'a pas confirmé la place au garage. Vérifie Mes véhicules avant de réessayer.".into());
                 }
                 tracing::info!("shop buy: garage confirmed for {:08x}:{:08x} slot {:08x}", b.bought[2], b.bought[3], b.slot);
                 registration::parked(image, b.inventory, b.bought, b.key);
@@ -1447,7 +1451,7 @@ unsafe fn buy_next(image: usize, b: &mut Buy) -> Result<bool, String> {
         b.request = sent[0] & 0xffff_ffff;
         b.since = Instant::now();
         tracing::info!("shop buy: item {:08x}:{:08x}: next request {:#x}", b.bought[2], b.bought[3], b.request);
-        if b.request == 0 { Err("The game refused the purchase. Look for the vehicle in My Vehicles.".into()) } else { Ok(false) }
+        if b.request == 0 { Err("Le jeu a refusé l'achat. Cherche le véhicule dans Mes véhicules.".into()) } else { Ok(false) }
     }
 }
 
@@ -1510,6 +1514,10 @@ fn buy_tick() {
                     crate::business::privacy_ask(key);
                     return;
                 }
+                if crate::homerent::is_ours(key) {
+                    crate::homerent::ask(key);
+                    return;
+                }
                 if crate::shoprooms::yacht::is_ours(key) {
                     crate::shoprooms::yacht::ask(key);
                     return;
@@ -1551,13 +1559,13 @@ fn buy_tick() {
                     // This home belongs to the save and has no native inventory
                     // token. Never pass the deed's key to the vehicle buyer.
                     if !crate::modsave::ready() {
-                        menu::status("Wait for your save to load.");
+                        menu::status("Attends que ta sauvegarde soit chargée.");
                     } else if crate::shopentry::owned(key) {
-                        menu::status(format!("You already own {}.", name(key)));
+                        menu::status(format!("Tu possèdes déjà {}.", name(key)));
                     } else if menu::free() || home_price(key) == Some(0) {
                         crate::shopentry::buy_belville(0);
                     } else if !prepay_start(image, key) {
-                        menu::status("The house is unavailable. Try again in a moment.");
+                        menu::status("La maison n'est pas disponible. Réessaie dans un instant.");
                     }
                     return;
                 }
@@ -1568,11 +1576,11 @@ fn buy_tick() {
                     match house_start(image, key) {
                         Ok(h) => {
                             *HOUSE.lock().unwrap_or_else(|e| e.into_inner()) = Some(h);
-                            menu::status(format!("Buying {}.", name(key)));
+                            menu::status(format!("Achat de {}.", name(key)));
                         }
                         Err(why) => {
                             tracing::warn!("shop house: {key:#x} not started: {why}");
-                            menu::status(format!("{} not bought. {why}", name(key)));
+                            menu::status(format!("{} non acheté. {why}", name(key)));
                             if let Some(next) = HOUSE_QUEUE.lock().unwrap_or_else(|e| e.into_inner()).pop() {
                                 menu::ask(next);
                             }
@@ -1583,11 +1591,11 @@ fn buy_tick() {
                 match buy_start(image, key) {
                     Ok(b) => {
                         *guard = Some(b);
-                        menu::status(format!("Buying {}.", name(key)));
+                        menu::status(format!("Achat de {}.", name(key)));
                     }
                     Err(why) => {
                         tracing::warn!("shop buy: item {key:#x} not started: {why}");
-                        menu::status(format!("{} not bought. {why}", name(key)));
+                        menu::status(format!("{} non acheté. {why}", name(key)));
                     }
                 }
             }
@@ -1604,9 +1612,9 @@ fn buy_tick() {
                 tracing::info!("shop buy: item {:#x}: the add request failed (state 6)", b.key);
                 buy_again(image, b)
             }
-            Some(6) => Err("The game refused the purchase.".to_owned()),
+            Some(6) => Err("Le jeu a refusé l'achat.".to_owned()),
             Some(5) | None => buy_next(image, b),
-            Some(_) if b.since.elapsed().as_secs() >= 30 => Err("The game did not answer. Try again.".to_owned()),
+            Some(_) if b.since.elapsed().as_secs() >= 30 => Err("Le jeu n'a pas répondu. Réessaie.".to_owned()),
             Some(_) => return,
         };
         match result {
@@ -1616,20 +1624,20 @@ fn buy_tick() {
                 let parked = get_item(image, b.inventory, b.bought).is_some_and(|i| i.parent == b.garage);
                 let prepaid = PAID.lock().unwrap_or_else(|e| e.into_inner()).take().filter(|x| x.0 == b.key);
                 let price = match refund {
-                    None if prepaid.is_some() => format!("for {}", crate::shopmoney::money(prepaid.map_or(0, |x| i64::from(x.1)))),
-                    None => format!("for {}", crate::shopmoney::money(paid)),
-                    Some(was) if state == Some(6) => format!("for {} (the game did not return the price)", crate::shopmoney::money(was)),
+                    None if prepaid.is_some() => format!("pour {}", crate::shopmoney::money(prepaid.map_or(0, |x| i64::from(x.1)))),
+                    None => format!("pour {}", crate::shopmoney::money(paid)),
+                    Some(was) if state == Some(6) => format!("pour {} (le jeu n'a pas donné le prix)", crate::shopmoney::money(was)),
                     Some(_) => "for free".to_owned(),
                 };
                 // (A yacht is not parked in a garage: it comes when he asks for
                 // it. The owner bought one in his first play, 2026-12-12, and
                 // never had it delivered: the line sent him to the garages.)
                 let text = if crate::shoprooms::yacht::yacht_of(b.key).is_some() {
-                    format!("{} is now yours, {price}. To have it brought to you, open My Vehicles on the phone and choose Request.", name(b.key))
+                    format!("{} est à toi, {price}. Pour te le faire livrer, ouvre Mes véhicules sur le téléphone et choisis Demander.", name(b.key))
                 } else if parked {
-                    format!("{} is now yours, {price}. Find it in My Vehicles, under Garage.", name(b.key))
+                    format!("{} est à toi, {price}. Tu le trouves dans Mes véhicules, rubrique Garage.", name(b.key))
                 } else {
-                    format!("{} is now yours, {price}. It is not in your garage: look in My Vehicles.", name(b.key))
+                    format!("{} est à toi, {price}. Il n'est pas dans ton garage : regarde dans Mes véhicules.", name(b.key))
                 };
                 tracing::info!("shop buy: done: {text}");
                 *guard = None;
@@ -1638,7 +1646,7 @@ fn buy_tick() {
             Err(why) => {
                 tracing::warn!("shop buy: item {:#x} failed: {why}", b.key);
                 let back = give_back(image, b.inventory, b.key);
-                let text = format!("{} not bought. {why}{back}", name(b.key));
+                let text = format!("{} non acheté. {why}{back}", name(b.key));
                 *guard = None;
                 menu::status(text);
             }
@@ -1648,7 +1656,7 @@ fn buy_tick() {
 
 /// The homes PandaMart sells and their prices. The game has no price for
 /// eight of them (they were had through the donor house's free cost, so they
-/// read "No charge") and $1,000 for Watson Bay House; the lead's list
+/// read "Gratuit") and $1,000 for Watson Bay House; the lead's list
 /// (2026-12-13: "homes that cost nothing are wrong for this mod"), by size
 /// and place. Taken through shopmoney first, then the game's free way, as
 /// the yachts. A normal save's bank holds at most about $505,000 (BuckMe
@@ -1668,7 +1676,7 @@ pub(crate) const HOME_PRICES: [(u32, crate::shopconfig::K); 10] = [
     (0x01c6_75fb, crate::shopconfig::K::HOME_PEGASSI_PENTHOUSE),
 ];
 
-/// The garages the game has no price for (they read "No charge"), priced
+/// The garages the game has no price for (they read "Gratuit"), priced
 /// inside the game's own range for its garages ($4,400 McClane Garage to
 /// $50,000 Atlantic Court Garage) by kind and place: the courts dearest, as
 /// the game's Bonita Court and Atlantic Court; drives and boulevards as Vela
@@ -1780,7 +1788,7 @@ unsafe fn prepay_start(image: usize, key: u32) -> bool {
         if !deed && (HOUSES.contains(&key) || HOMES.contains(&key))
             && call(image + COUNT_WITH_ITEMID, &[u64::from(inventory), u64::from(key), 0])[0] as i64 > 0
         {
-            menu::status(format!("You already own {name}."));
+            menu::status(format!("Tu possèdes déjà {name}."));
             return true;
         }
         let Some(price) = price_of(image, key) else {
@@ -1792,7 +1800,7 @@ unsafe fn prepay_start(image: usize, key: u32) -> bool {
         if !deed && !(HOUSES.contains(&key) || HOMES.contains(&key)) {
             if let Err(why) = vehicle_check(image, inventory, key) {
                 tracing::warn!("shop pay: {name}: not bought: {why}");
-                menu::status(format!("{name} not bought. {why}"));
+                menu::status(format!("{name} non acheté. {why}"));
                 return true;
             }
         }
@@ -1801,11 +1809,11 @@ unsafe fn prepay_start(image: usize, key: u32) -> bool {
             Ok(ticket) => {
                 tracing::info!("shop pay: {name} ({key:#x}): taking the game's price {} first", crate::shopmoney::money(i64::from(price)));
                 *PREPAY.lock().unwrap_or_else(|e| e.into_inner()) = Some((key, price, ticket, save));
-                menu::status(format!("Paying {} for {name}.", crate::shopmoney::money(i64::from(price))));
+                menu::status(format!("Paiement de {} pour {name}.", crate::shopmoney::money(i64::from(price))));
             }
             Err(why) => {
                 tracing::warn!("shop pay: {name}: not bought: {why}");
-                menu::status(format!("{name} not bought. {why}"));
+                menu::status(format!("{name} non acheté. {why}"));
             }
         }
         true
@@ -1827,7 +1835,7 @@ unsafe fn prepay_tick(image: usize) -> bool {
     if !o.charged() {
         tracing::warn!("shop pay: {name}: the price was not taken: {} (cash moved {})", o.why(), o.delta());
         let why = o.why();
-        menu::status(format!("{name} not bought: {why}. Nothing was taken."));
+        menu::status(format!("{name} non acheté : {why}. Rien n'a été prélevé."));
         return false;
     }
     if key == crate::shopentry::BELVILLE {
@@ -1846,22 +1854,22 @@ unsafe fn prepay_tick(image: usize) -> bool {
             match house_start(image, key) {
                 Ok(h) => {
                     *HOUSE.lock().unwrap_or_else(|e| e.into_inner()) = Some(h);
-                    menu::status(format!("Paid. Buying {name}."));
+                    menu::status(format!("Payé. Achat de {name}."));
                 }
                 Err(why) => {
                     let back = give_back(image, 0, key);
-                    menu::status(format!("{name} not bought. {why}{back}"));
+                    menu::status(format!("{name} non acheté. {why}{back}"));
                 }
             }
         } else {
             match buy_start(image, key) {
                 Ok(b) => {
                     *BUY.lock().unwrap_or_else(|e| e.into_inner()) = Some(b);
-                    menu::status(format!("Paid. Buying {name}."));
+                    menu::status(format!("Payé. Achat de {name}."));
                 }
                 Err(why) => {
                     let back = give_back(image, 0, key);
-                    menu::status(format!("{name} not bought. {why}{back}"));
+                    menu::status(format!("{name} non acheté. {why}{back}"));
                 }
             }
         }
@@ -1878,7 +1886,7 @@ unsafe fn vehicle_check(image: usize, inventory: u32, key: u32) -> Result<(), St
     // SAFETY: by contract; reads.
     unsafe {
         if get_item(image, inventory, personal_storage()).is_none() {
-            return Err("This save has no garage the shop can use. Nothing was taken.".into());
+            return Err("Cette sauvegarde n'a aucun garage utilisable par la boutique. Rien n'a été prélevé.".into());
         }
         let mut top = personal_storage();
         while let Some(i) = get_item(image, inventory, top) {
@@ -1899,7 +1907,7 @@ unsafe fn vehicle_check(image: usize, inventory: u32, key: u32) -> Result<(), St
             call(image + COST, &[u64::from(key), u64::from(i), out.as_mut_ptr() as u64, 0, 0])[0] & 0xff != 0 && out[0] as u32 == FREE_KEY
         });
         if !has_free {
-            return Err("This vehicle cannot be delivered. Nothing was taken.".into());
+            return Err("Ce véhicule ne peut pas être livré. Rien n'a été prélevé.".into());
         }
         Ok(())
     }
@@ -1924,11 +1932,11 @@ unsafe fn give_back(image: usize, inventory: u32, key: u32) -> String {
         match crate::shopmoney::start(image, inventory, crate::shopmoney::Ask::Income(price), "a refund") {
             Ok(_) => {
                 tracing::info!("shop pay: {key:#x}: the {} taken is given back", crate::shopmoney::money(i64::from(price)));
-                format!(" Your {} was returned.", crate::shopmoney::money(i64::from(price)))
+                format!(" Tes {} t'ont été rendus.", crate::shopmoney::money(i64::from(price)))
             }
             Err(e) => {
                 tracing::warn!("shop pay: {key:#x}: the {} taken could not be given back now: {e}", crate::shopmoney::money(i64::from(price)));
-                format!(" Your {} was not returned yet. {e}", crate::shopmoney::money(i64::from(price)))
+                format!(" Tes {} ne t'ont pas encore été rendus. {e}", crate::shopmoney::money(i64::from(price)))
             }
         }
     }
@@ -2447,19 +2455,19 @@ unsafe fn house_start(image: usize, key: u32) -> Result<House, String> {
     unsafe {
         let me = call(ORIGINAL.load(Ordering::Acquire), &[]);
         if me[0] == 0 && me[1] == 0 {
-            return Err("Wait until you are in the game world.".into());
+            return Err("Attends d'être dans le monde du jeu.".into());
         }
         let inventory = call(image + INVENTORY_ID_FROM_PED, &[me[0], me[1]])[0] as u32;
         let parent = if HOMES.contains(&key) {
-            second_collection(image, inventory).ok_or("This save has no second property collection.")?
+            second_collection(image, inventory).ok_or("Cette sauvegarde n'a pas de deuxième liste de propriétés.")?
         } else {
             properties()
         };
         if get_item(image, inventory, parent).is_none() {
-            return Err("This save has no home list the shop can use. Nothing was taken.".into());
+            return Err("Cette sauvegarde n'a aucune liste de maisons utilisable par la boutique. Rien n'a été prélevé.".into());
         }
         if call(image + COUNT_WITH_ITEMID, &[u64::from(inventory), u64::from(key), 0])[0] as i64 > 0 || children(image, inventory, parent).iter().any(|c| c.id == key) {
-            return Err("You already own it.".into());
+            return Err("Tu la possèdes déjà.".into());
         }
         let mut out = [0u64; 64];
         #[allow(unused_assignments)]
@@ -2471,7 +2479,7 @@ unsafe fn house_start(image: usize, key: u32) -> Result<House, String> {
             priced = call(image + COST, &[u64::from(key), 0, out.as_mut_ptr() as u64, 0, 0])[0] & 0xff != 0 && out[0] as u32 != 0;
         }
         if !priced {
-            return Err("This home is not for sale. Nothing was taken.".into());
+            return Err("Cette maison n'est pas à vendre. Rien n'a été prélevé.".into());
         }
         // Every way the database lets it be had; the one that takes nothing
         // when the price is switched to free and the house has it.
@@ -2498,7 +2506,7 @@ unsafe fn house_start(image: usize, key: u32) -> Result<House, String> {
         let mut cash = Vec::new();
         cash_items(image, inventory, top, 3, &mut cash);
         cash.sort_by_key(|c| (c.guid[0] == 0x8000_0000 && c.guid[2] == personal_storage()[2], c.count));
-        let Some(payer) = cash.pop() else { return Err("No bank account found. Nothing was taken.".into()) };
+        let Some(payer) = cash.pop() else { return Err("Aucun compte bancaire trouvé. Rien n'a été prélevé.".into()) };
         let more: Vec<[u32; 4]> = cash.iter().rev().filter(|c| c.guid[0] == 0x8000_0000 && c.guid[2] == personal_storage()[2] && c.count > 0).take(40).map(|c| c.guid).collect();
         let total: i64 = payer.count + cash.iter().rev().filter(|c| more.contains(&c.guid)).map(|c| c.count).sum::<i64>();
         tracing::info!("shop house: {key:#010x}: cost cells {:x?}; at [2] {}; at [3] {}; {} stacks may pay, ${total} in all", &out[..6], peek(out[2] as usize, 0x28), peek(out[3] as usize, 0x28), more.len() + 1);
@@ -2511,7 +2519,7 @@ unsafe fn house_start(image: usize, key: u32) -> Result<House, String> {
         MORE_PAYERS.lock().unwrap_or_else(|e| e.into_inner()).clear();
         tracing::info!("shop house: {key:#010x}: free {free}, keys {keys:x?}: add request {request:#x}, cost key {cost:#x}, paying from {:x?} ({})", payer.guid, payer.count);
         if request == 0 {
-            return Err("The game refused the purchase.".into());
+            return Err("Le jeu a refusé l'achat.".into());
         }
         Ok(House { inventory, key, parent, request, payers, cash_before: total, since: Instant::now() })
     }
@@ -2551,15 +2559,15 @@ fn house_tick() {
                 // "Garage spots", as the app's page names them.
                 let spots = match bays {
                     0 => String::new(),
-                    1 => " It has 1 garage spot.".to_owned(),
-                    n => format!(" It has {n} garage spots."),
+                    1 => " Elle a 1 place de garage.".to_owned(),
+                    n => format!(" Elle a {n} places de garage."),
                 };
-                menu::status(format!("{name} is now yours, for {}.{spots}", crate::shopmoney::money(paid)));
+                menu::status(format!("{name} est à toi, pour {}.{spots}", crate::shopmoney::money(paid)));
             }
             None => {
                 tracing::warn!("shop house: failed: {name}: state {state:?}, the property is not there");
                 let back = give_back(image, h.inventory, h.key);
-                menu::status(format!("{name} not bought. The game refused the home.{back}"));
+                menu::status(format!("{name} non acheté. Le jeu a refusé la maison.{back}"));
             }
         }
     }

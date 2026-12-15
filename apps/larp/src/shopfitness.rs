@@ -178,7 +178,7 @@ pub(crate) unsafe fn train(image: usize) -> Option<String> {
         let done = TRAINED.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|t| t.0 == ch && t.1 == day);
         if epoch > 0 && done {
             tracing::info!("fitness: {name} already gained today (day {day})");
-            return Some("Your stamina rises once a day. Work out again tomorrow to raise it.".to_owned());
+            return Some("Ton endurance augmente une fois par jour. Refais du sport demain pour la faire monter.".to_owned());
         }
         let (before, paired) = (rank(image, ch, 1), rank(image, ch, 31));
         if !(0..=100).contains(&before) {
@@ -186,7 +186,7 @@ pub(crate) unsafe fn train(image: usize) -> Option<String> {
             return None;
         }
         if before >= 100 {
-            return Some("Your stamina is at its highest.".to_owned());
+            return Some("Ton endurance est au maximum.".to_owned());
         }
         let after = (before + step()).min(100);
         call(image + SET_CHAR_STAT, &[u64::from(ch), 1, after as u32 as u64]);
@@ -204,7 +204,7 @@ pub(crate) unsafe fn train(image: usize) -> Option<String> {
             t.retain(|x| x.0 != ch);
             t.push((ch, day));
         }
-        Some(format!("Your stamina rose from {before} to {after}."))
+        Some(format!("Ton endurance est passée de {before} à {after}."))
     }
 }
 

@@ -161,7 +161,7 @@ pub struct Detail {
 /// stock), given by the application every half second or so.
 #[derive(Clone, Default, PartialEq, Debug)]
 pub struct Live {
-    /// A chip beside the name ("Owned", "Owned x2").
+    /// A chip beside the name ("Possédé", "Owned x2").
     pub tag: Option<String>,
     /// Lines on the row's page.
     pub lines: Vec<String>,
@@ -209,7 +209,7 @@ static DETAILS: Mutex<Vec<Detail>> = Mutex::new(Vec::new());
 static PRICES: Mutex<Vec<(u32, u64)>> = Mutex::new(Vec::new());
 
 /// The phone app's groups and lines for the entries (once, at the start;
-/// an entry with none is listed under "Other").
+/// an entry with none is listed under "Autres").
 pub fn describe(list: Vec<Detail>) {
     *DETAILS.lock().unwrap_or_else(|e| e.into_inner()) = list;
 }

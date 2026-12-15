@@ -416,48 +416,8 @@ fn split(line: &str) -> (bool, &str) {
 ///   a line of three words or fewer with no number ("Sleep and save",
 ///   "Work out") stays as it is.
 pub(crate) fn short(action: &str) -> String {
-    let words: Vec<&str> = action.split_whitespace().collect();
-    let Some(&verb) = words.first() else { return String::new() };
-    let rest = &words[1..];
-    let numeric = |w: &str| w.starts_with('$') || w.chars().next().is_some_and(|c| c.is_ascii_digit());
-    if matches!(verb, "Enter" | "Leave") {
-        return verb.to_owned();
-    }
-    if words.len() <= 3 && !words.iter().any(|w| numeric(w)) {
-        return action.trim().to_owned();
-    }
-    let money_first = rest.first().is_some_and(|w| w.starts_with('$'));
-    match verb {
-        "Collect" if money_first => return "Collect takings".to_owned(),
-        "Stash" | "Take" if money_first => return format!("{verb} cash"),
-        _ => {}
-    }
-    let mut kept: Vec<&str> = Vec::new();
-    for &w in rest {
-        let lower = w.to_ascii_lowercase();
-        if w.starts_with('(') || matches!(lower.as_str(), "for" | "from" | "at" | "to") {
-            break;
-        }
-        if numeric(w) || matches!(lower.as_str(), "the" | "a" | "an") {
-            continue;
-        }
-        kept.push(w);
-    }
-    let here = kept.last() == Some(&"here");
-    if here {
-        kept.pop();
-    }
-    // A product of several words keeps its noun: "bags of weed" -> weed,
-    // "half bricks of cocaine" -> cocaine.
-    let mut out = verb.to_owned();
-    if let Some(noun) = kept.last() {
-        out.push(' ');
-        out.push_str(noun);
-    }
-    if here {
-        out.push_str(" here");
-    }
-    out
+    // JuiceMarket: the lines are French; the rules are juicemarket-logic's.
+    juicemarket_logic::prompt_words(action)
 }
 
 /// # Safety
@@ -767,36 +727,4 @@ pub(crate) unsafe fn name_blip(image: usize, handle: u32, name: &str) {
     tracing::info!("hud: blip {handle:#x} named {name}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::short;
-
-    /// Every action line the sources offer (phone-mod, the interiors branch's
-    /// home and stash lines) and its prompt words.
-    #[test]
-    fn prompt_words() {
-        for (line, words) in [
-            ("Enter Vice Seven Condo", "Enter"),
-            ("Leave Pegassi Penthouse", "Leave"),
-            ("Collect $8,336 from The Vault", "Collect takings"),
-            ("Stash $100,000", "Stash cash"),
-            ("Take $1,000,000", "Take cash"),
-            ("Load 10 pills (up to $3,535 at a buyer)", "Load pills"),
-            ("Load 30 bags of weed (up to $14,000 at a buyer)", "Load weed"),
-            ("Load 45 half bricks of cocaine (up to $52,014 at a buyer)", "Load cocaine"),
-            ("Sell the 24 pills here for $3,600 (a buyer pays up to $8,485)", "Sell pills here"),
-            ("Sell 40 pills for $10,901 (6.8 km from Sunrise RV Park Trailer)", "Sell pills"),
-            ("Sell 80 bags of ecstasy for $88,585 (2.1 km from Farm Fix Lab)", "Sell ecstasy"),
-            ("Sell the 1 kilo of cocaine here for $798 (a buyer pays up to $1,777)", "Sell cocaine here"),
-            ("Sell your load for $1,808 (3 pills and 1 kilo of cocaine)", "Sell load"),
-            ("Sell your load here for $1,248 (3 pills and 1 kilo of cocaine; a buyer pays up to $1,808)", "Sell load here"),
-            ("Take a Stash Bag for the pills", "Take Bag"),
-            ("Sleep", "Sleep"),
-            ("Sleep and save", "Sleep and save"),
-            ("Work out", "Work out"),
-            ("Eat", "Eat"),
-        ] {
-            assert_eq!(short(line), words, "{line}");
-        }
-    }
-}
+// (The prompt words are juicemarket-logic's, tested there in French.)

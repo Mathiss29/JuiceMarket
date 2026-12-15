@@ -13,7 +13,7 @@
 mod page;
 mod png;
 
-pub use page::{Page, Row, RowKind};
+pub use page::{Layout, Page, Row, RowKind};
 
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};

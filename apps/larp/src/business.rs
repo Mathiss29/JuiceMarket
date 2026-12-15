@@ -86,7 +86,7 @@ impl Business {
 
 /// "two days" (as the texts had it), "1 day", "14 days".
 pub(crate) fn wait_days_text(days: i64) -> String {
-    format!("{} {}", crate::shopconfig::word(days), if days == 1 { "day" } else { "days" })
+    format!("{} {}", crate::shopconfig::word(days), if days == 1 { "jour" } else { "jours" })
 }
 
 const N: usize = 7;
@@ -116,7 +116,7 @@ pub(crate) static BUSINESSES: [Business; N] = [
 
 /// Where a business's takings are collected, for its texts.
 pub(crate) fn collect_where(b: &Business) -> &'static str {
-    if b.blip.is_some() { "at the bar inside" } else { "at its door" }
+    if b.blip.is_some() { "au bar, à l'intérieur" } else { "devant sa porte" }
 }
 
 /// Takings wait at most this many in-game days (shopconfig's).
@@ -154,7 +154,7 @@ pub(crate) fn is_privacy(key: u32) -> bool {
 
 /// The privacy rows (one per business that has one), for the catalogue.
 pub(crate) fn privacy_rows() -> Vec<menu::Entry> {
-    (0..N).filter(|&i| BUSINESSES[i].privacy).map(|i| menu::Entry { key: PRIVACY | i as u32, name: format!("  {}: privacy", BUSINESSES[i].name) }).collect()
+    (0..N).filter(|&i| BUSINESSES[i].privacy).map(|i| menu::Entry { key: PRIVACY | i as u32, name: format!("  {} : confidentialité", BUSINESSES[i].name) }).collect()
 }
 
 /// The phone app's description of a privacy row: its business's page, its
@@ -162,7 +162,7 @@ pub(crate) fn privacy_rows() -> Vec<menu::Entry> {
 pub(crate) fn privacy_detail(key: u32) -> Option<(u32, String, String)> {
     is_privacy(key).then(|| {
         let b = &BUSINESSES[(key & 0xff) as usize];
-        (b.key, "Privacy".to_owned(), format!("Open: {} runs as usual. Private: other customers are kept out while you are inside. The dancers and bar staff stay.", b.name))
+        (b.key, "Confidentialité".to_owned(), format!("Ouvert : {} fonctionne normalement. Privé : les autres clients restent dehors pendant que tu es à l'intérieur. Les danseuses et le personnel du bar restent.", b.name))
     })
 }
 
@@ -189,8 +189,8 @@ pub(crate) fn privacy_live() -> (Vec<(u32, menu::Live)>, Vec<u32>) {
         let key = PRIVACY | i as u32;
         match guard.as_ref() {
             Some(s) if s.owned[i] && crate::modsave::ready() => {
-                let (tag, button) = if s.private[i] { ("Private", "Open it to everyone") } else { ("Open", "Make it private") };
-                live.push((key, menu::Live { tag: Some(tag.into()), button: Some(button.into()), price: Some("No charge".into()), ..Default::default() }));
+                let (tag, button) = if s.private[i] { ("Privé", "Ouvrir à tout le monde") } else { ("Ouvert", "Rendre privé") };
+                live.push((key, menu::Live { tag: Some(tag.into()), button: Some(button.into()), price: Some("Gratuit".into()), ..Default::default() }));
             }
             _ => hidden.push(key),
         }
@@ -208,12 +208,12 @@ pub(crate) fn privacy_ask(key: u32) {
     let mut guard = STATE.lock().unwrap_or_else(|e| e.into_inner());
     let Some(s) = guard.as_mut() else { return };
     if !s.owned[i] {
-        menu::status(format!("Buy {} first.", b.name));
+        menu::status(format!("Achète d'abord {}.", b.name));
         return;
     }
     s.private[i] = !s.private[i];
     tracing::info!("business: {} made {}", b.name, if s.private[i] { "private" } else { "open" });
-    menu::status(if s.private[i] { format!("{} is private. Other customers stay out while you are inside.", b.name) } else { format!("{} is open to everyone again.", b.name) });
+    menu::status(if s.private[i] { format!("{} est privé. Les autres clients restent dehors pendant que tu es à l'intérieur.", b.name) } else { format!("{} est de nouveau ouvert à tout le monde.", b.name) });
 }
 
 /// The shop row's text: the name and the price (the menu shows 31 characters).
@@ -393,27 +393,27 @@ fn takings(s: &State, i: usize, now: i64) -> u32 {
 /// # Safety
 /// On the hook's script thread, inside a native call.
 pub(crate) unsafe fn buy(image: usize, handler: usize, key: u32) -> String {
-    let Some(i) = BUSINESSES.iter().position(|b| b.key == key) else { return "Not a business.".into() };
+    let Some(i) = BUSINESSES.iter().position(|b| b.key == key) else { return "Ce n'est pas une entreprise.".into() };
     let b = &BUSINESSES[i];
     let mut guard = STATE.lock().unwrap_or_else(|e| e.into_inner());
-    let Some(s) = guard.as_mut() else { return format!("{} not bought. Businesses are not ready yet. Try again in a moment.", b.name) };
+    let Some(s) = guard.as_mut() else { return format!("{} non acheté. Les entreprises ne sont pas encore prêtes. Réessaie dans un instant.", b.name) };
     if OFF.load(Ordering::Relaxed) {
-        return format!("{} not bought. Businesses are not ready yet. Try again in a moment.", b.name);
+        return format!("{} non acheté. Les entreprises ne sont pas encore prêtes. Réessaie dans un instant.", b.name);
     }
     if !crate::modsave::ready() {
-        return format!("{} not bought. Wait until the game has loaded.", b.name);
+        return format!("{} non acheté. Attends que la partie soit chargée.", b.name);
     }
     if s.owned[i] {
-        return format!("You already own {}. Hold Y {} to collect its takings.", b.name, collect_where(b));
+        return format!("Tu possèdes déjà {}. Maintiens Y {} pour récupérer les recettes.", b.name, collect_where(b));
     }
     if s.job.is_some() {
-        return format!("{} not bought. Another payment is in progress. Try again in a moment.", b.name);
+        return format!("{} non acheté. Un autre paiement est en cours. Réessaie dans un instant.", b.name);
     }
     // SAFETY: by contract, throughout.
     unsafe {
         let me = call(handler, &[]);
         if me[0] == 0 && me[1] == 0 {
-            return format!("{} not bought. Wait until you are in the game world.", b.name);
+            return format!("{} non acheté. Attends d'être dans le monde du jeu.", b.name);
         }
         let now = crate::shopclock::epoch(image);
         if menu::free() {
@@ -421,18 +421,18 @@ pub(crate) unsafe fn buy(image: usize, handler: usize, key: u32) -> String {
             crate::shopmap::refresh();
             s.last[i] = now;
             tracing::info!("business: bought {} free at clock {now}", b.name);
-            return format!("{} is now yours, at no charge. It earns {} a day, up to {}. Hold Y {} to collect.", b.name, money(i64::from(b.per_day())), wait_days_text(cap_days()), collect_where(b));
+            return format!("{} est à toi, gratuitement. Il rapporte {} par jour, jusqu'à {}. Maintiens Y {} pour récupérer.", b.name, money(i64::from(b.per_day())), wait_days_text(cap_days()), collect_where(b));
         }
         let inventory = call(image + INVENTORY_ID_FROM_PED, &[me[0], me[1]])[0] as u32;
         match crate::shopmoney::start(image, inventory, Ask::Charge(b.price()), "a business") {
             Ok(ticket) => {
                 tracing::info!("business: buying {} for {}", b.name, money(i64::from(b.price())));
                 s.job = Some(Job { what: What::Buy { i, price: b.price() }, ticket });
-                format!("Buying {} for {}.", b.name, money(i64::from(b.price())))
+                format!("Achat de {} pour {}.", b.name, money(i64::from(b.price())))
             }
             Err(why) => {
                 tracing::warn!("business: {} not bought: {why}", b.name);
-                format!("{} not bought. {why}", b.name)
+                format!("{} non acheté. {why}", b.name)
             }
         }
     }
@@ -448,7 +448,7 @@ unsafe fn spot_line(image: usize, s: &mut State, me: [u64; 2], pos: [f32; 3], pr
         // At one not owned: where to buy it.
         let i = (0..N).find(|&i| !s.owned[i] && near(pos, spot_of(s, i)))?;
         let b = &BUSINESSES[i];
-        return Some((flat(pos, spot_of(s, i)), format!("{} is for sale for {}. Buy it in PandaMart on your phone.", b.name, money(i64::from(b.price())))));
+        return Some((flat(pos, spot_of(s, i)), format!("{} est à vendre pour {}. Achète-le dans JuiceMarket sur ton téléphone.", b.name, money(i64::from(b.price())))));
     };
     let d = flat(pos, spot_of(s, i));
     let b = &BUSINESSES[i];
@@ -458,7 +458,7 @@ unsafe fn spot_line(image: usize, s: &mut State, me: [u64; 2], pos: [f32; 3], pr
         }
     }
     if s.job.is_some() {
-        return Some((d, format!("Collecting from {}.", b.name)));
+        return Some((d, format!("Encaissement en cours ({}).", b.name)));
     }
     // SAFETY: by contract.
     let now = unsafe { crate::shopclock::epoch(image) };
@@ -471,11 +471,11 @@ unsafe fn spot_line(image: usize, s: &mut State, me: [u64; 2], pos: [f32; 3], pr
                 Ok(ticket) => {
                     tracing::info!("business: Y held at {}: collecting {} (clock {now}, last {})", b.name, money(i64::from(amount)), s.last[j]);
                     s.job = Some(Job { what: What::Collect { i: j, amount, at: now }, ticket });
-                    return Some((d, format!("Collecting {} from {}.", money(i64::from(amount)), b.name)));
+                    return Some((d, format!("Encaissement de {} ({}).", money(i64::from(amount)), b.name)));
                 }
                 Err(why) => {
                     tracing::warn!("business: collection at {} failed: {why}", b.name);
-                    s.said = Some((format!("Not collected from {}. {why}", b.name), Instant::now() + Duration::from_secs(4)));
+                    s.said = Some((format!("Rien récupéré ({}). {why}", b.name), Instant::now() + Duration::from_secs(4)));
                 }
             }
         }
@@ -484,7 +484,7 @@ unsafe fn spot_line(image: usize, s: &mut State, me: [u64; 2], pos: [f32; 3], pr
     s.shown = Some((i, amount));
     Some((
         d,
-        if amount > 0 { format!("Hold Y   Collect {} from {}", money(i64::from(amount)), b.name) } else { format!("{} has no takings yet. It earns {} a day.", b.name, money(i64::from(upgrades::per_day(i)))) },
+        if amount > 0 { format!("Hold Y   Récupérer {} ({})", money(i64::from(amount)), b.name) } else { format!("{} n'a pas encore de recettes. Il rapporte {} par jour.", b.name, money(i64::from(upgrades::per_day(i)))) },
     ))
 }
 
@@ -738,17 +738,17 @@ fn finish(s: &mut State, what: What, o: &crate::shopmoney::Outcome, clock: i64) 
                 crate::shopmap::refresh();
                 s.last[i] = clock;
                 tracing::info!("business: bought {} for {}: cash {before} -> {after} (request state {:?})", b.name, money(i64::from(price)), o.state);
-                menu::status(format!("{} is now yours, for {}. It earns {} a day, up to {}. Hold Y {} to collect.", b.name, money(i64::from(price)), money(i64::from(b.per_day())), wait_days_text(cap_days()), collect_where(b)));
+                menu::status(format!("{} est à toi, pour {}. Il rapporte {} par jour, jusqu'à {}. Maintiens Y {} pour récupérer.", b.name, money(i64::from(price)), money(i64::from(b.per_day())), wait_days_text(cap_days()), collect_where(b)));
             } else if o.charged_some() {
                 // Charged, but not exactly: owned all the same (the money is gone).
                 s.owned[i] = true;
                 crate::shopmap::refresh();
                 s.last[i] = clock;
                 tracing::warn!("business: bought {}: cash went {before} -> {after} ({}), not by the price {}", b.name, money(o.delta()), money(i64::from(price)));
-                menu::status(format!("{} is now yours, for {}.", b.name, money(-o.delta())));
+                menu::status(format!("{} est à toi, pour {}.", b.name, money(-o.delta())));
             } else {
                 tracing::warn!("business: {} not bought: request state {:?} code {code:#x}, cash {before} -> {after}", b.name, o.state);
-                menu::status(format!("{} not bought: {}. Nothing was taken.", b.name, o.why()));
+                menu::status(format!("{} non acheté : {}. Rien n'a été prélevé.", b.name, o.why()));
             }
         }
         What::Collect { i, amount, at } => {
@@ -757,7 +757,7 @@ fn finish(s: &mut State, what: What, o: &crate::shopmoney::Outcome, clock: i64) 
             if got == i64::from(amount) {
                 s.last[i] = at;
                 tracing::info!("business: collected {} from {}: cash {before} -> {after} (request state {:?})", money(got), b.name, o.state);
-                let line = format!("Collected {} from {}", money(got), b.name);
+                let line = format!("Récupéré : {} ({})", money(got), b.name);
                 menu::status(line.clone());
                 s.said = Some((line, Instant::now() + Duration::from_secs(5)));
             } else if got > 0 {
@@ -766,10 +766,10 @@ fn finish(s: &mut State, what: What, o: &crate::shopmoney::Outcome, clock: i64) 
                 let short = i64::from(amount) - got;
                 s.last[i] = at - short * DAY / i64::from(upgrades::per_day(i).max(1));
                 tracing::warn!("business: collected at {}: cash went {before} -> {after} ({}), not by {}; {} stays to collect", b.name, money(got), money(i64::from(amount)), money(short));
-                s.said = Some((format!("Collected {} from {}. Your bank is full: collect the other {} later.", money(got), b.name, money(short)), Instant::now() + Duration::from_secs(5)));
+                s.said = Some((format!("Récupéré : {} ({}). Ton compte est plein : reviens chercher les {} restants plus tard.", money(got), b.name, money(short)), Instant::now() + Duration::from_secs(5)));
             } else {
                 tracing::warn!("business: collection at {} failed: request state {:?} code {code:#x}, cash {before} -> {after}", b.name, o.state);
-                s.said = Some((format!("Not collected from {}: the game refused the payment. If your bank is full, spend some first.", b.name), Instant::now() + Duration::from_secs(5)));
+                s.said = Some((format!("Rien récupéré ({}) : le jeu a refusé le paiement. Si ton compte est plein, dépense d'abord un peu.", b.name), Instant::now() + Duration::from_secs(5)));
             }
         }
         What::Give { amount } => {

@@ -299,7 +299,7 @@ pub(crate) fn live() -> (Vec<(u32, menu::Live)>, Vec<u32>) {
     let (button, line) = if aboard { ("Go ashore", "You are aboard. Going ashore takes you to the Dalton Island jetties.") } else { ("Go aboard", "She waits where you left her. The captain is at the helm; lifts take you below.") };
     // (The price beside Go aboard read $15,000,000 as if going aboard cost
     // it: run 803.)
-    let mut live = vec![(KEY, menu::Live { tag: Some("Owned".into()), button: Some(button.into()), lines: vec![line.to_owned()], price: Some("Owned".into()), ..Default::default() })];
+    let mut live = vec![(KEY, menu::Live { tag: Some("Possédé".into()), button: Some(button.into()), lines: vec![line.to_owned()], price: Some("Possédé".into()), ..Default::default() })];
     for p in &PACKS {
         let l = if super::has_fixture(KEY, p.group) {
             menu::Live { button: Some(p.name.to_owned()), tag: Some("In place".into()), disabled: true, ..Default::default() }

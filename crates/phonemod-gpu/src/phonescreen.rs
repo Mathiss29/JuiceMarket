@@ -4,7 +4,7 @@
 mod page;
 #[path = "../../larp-gpu/src/phonescreen/png.rs"]
 mod png;
-pub use page::{Page, Row, RowKind};
+pub use page::{Layout, Page, Row, RowKind};
 
 use std::sync::{Arc, Mutex, OnceLock};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};

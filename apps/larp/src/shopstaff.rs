@@ -59,34 +59,34 @@ const BUTLER: &str = "staff:butler";
 const POSTS: [Post; 15] = [
     // Key Lento House, revision 3 (R31): back inside at run 681's spot, facing east-north-east over the rug (at 30
     // the fridge's Eat took the Y in front of her, 736; on the porch she was outside the interior, 747).
-    Post { who: "housekeeper", home: 0x2bfc_1c7d, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [-2346.90, -5570.00, 3.43, 295.0], when: When::InHome, line: Some(("Hold Y   Have a meal", "You had a meal. Health restored.")) , scen: "stand_sweep_withpushbroom" },
-    Post { who: "bartender", home: CRUISE, groups: &["ship:crew"], model: "cs_hotel_bartender", at: [417.36, -311.92, 39.76, 75.0], when: When::Near, line: Some(("Hold Y   Have a drink", "You had a drink. Health restored.")) , scen: "dps_stand" },
+    Post { who: "housekeeper", home: 0x2bfc_1c7d, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [-2346.90, -5570.00, 3.43, 295.0], when: When::InHome, line: Some(("Hold Y   Manger un repas", "Tu as mangé. Santé restaurée.")) , scen: "stand_sweep_withpushbroom" },
+    Post { who: "bartender", home: CRUISE, groups: &["ship:crew"], model: "cs_hotel_bartender", at: [417.36, -311.92, 39.76, 75.0], when: When::Near, line: Some(("Hold Y   Boire un verre", "Tu as bu un verre. Santé restaurée.")) , scen: "dps_stand" },
     Post { who: "steward", home: CRUISE, groups: &["ship:crew"], model: "s_m_x_aa_barstaffformal_00", at: [248.51, -264.53, 9.53, 255.0], when: When::Near, line: None , scen: "dps_stand" },
-    Post { who: "receptionist", home: CRUISE, groups: &["ship:crew"], model: "s_f_x_aa_barstaffformal_00", at: [411.90, -308.57, 9.53, 255.0], when: When::Near, line: Some(("Hold Y   Have a coffee", "You had a coffee. Health restored.")) , scen: "dps_stand" },
-    Post { who: "terrace housekeeper", home: CRUISE, groups: &["ship:crew", "ship:suite"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [403.64, -316.00, 39.76, 255.0], when: When::Near, line: Some(("Hold Y   Have a meal", "You had a meal. Health restored.")) , scen: "dps_stand" },
+    Post { who: "receptionist", home: CRUISE, groups: &["ship:crew"], model: "s_f_x_aa_barstaffformal_00", at: [411.90, -308.57, 9.53, 255.0], when: When::Near, line: Some(("Hold Y   Boire un café", "Tu as bu un café. Santé restaurée.")) , scen: "dps_stand" },
+    Post { who: "terrace housekeeper", home: CRUISE, groups: &["ship:crew", "ship:suite"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [403.64, -316.00, 39.76, 255.0], when: When::Near, line: Some(("Hold Y   Manger un repas", "Tu as mangé. Santé restaurée.")) , scen: "dps_stand" },
     // Pegassi Penthouse: living room, between the kitchen and the south seating
-    Post { who: "housekeeper", home: 0x01c6_75fb, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [-17.30, -931.40, 183.37, 270.0], when: When::InHome, line: Some(("Hold Y   Have a meal", "You had a meal. Health restored.")) , scen: "stand_sweep_withpushbroom" },
+    Post { who: "housekeeper", home: 0x01c6_75fb, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [-17.30, -931.40, 183.37, 270.0], when: When::InHome, line: Some(("Hold Y   Manger un repas", "Tu as mangé. Santé restaurée.")) , scen: "stand_sweep_withpushbroom" },
     // Port Gellhorn Motel Room, revision 2: north-east corner, 3.9 m from the arrival (the Leave line reaches 2.5 m), facing the room
-    Post { who: "housekeeper", home: 0x16aa_abe0, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [-5366.95, 3489.15, 65.80, 130.0], when: When::InHome, line: Some(("Hold Y   Have a meal", "You had a meal. Health restored.")) , scen: "stand_sweep_withpushbroom" },
+    Post { who: "housekeeper", home: 0x16aa_abe0, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [-5366.95, 3489.15, 65.80, 130.0], when: When::InHome, line: Some(("Hold Y   Manger un repas", "Tu as mangé. Santé restaurée.")) , scen: "stand_sweep_withpushbroom" },
     // Port Gellhorn Motel Suite, revision 2: the same corner
-    Post { who: "housekeeper", home: 0x85e7_36e9, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [-5361.69, 3479.69, 65.80, 130.0], when: When::InHome, line: Some(("Hold Y   Have a meal", "You had a meal. Health restored.")) , scen: "stand_sweep_withpushbroom" },
+    Post { who: "housekeeper", home: 0x85e7_36e9, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [-5361.69, 3479.69, 65.80, 130.0], when: When::InHome, line: Some(("Hold Y   Manger un repas", "Tu as mangé. Santé restaurée.")) , scen: "stand_sweep_withpushbroom" },
     // Bayside Apartment: lounge, west side, facing the doorway from the hall
-    Post { who: "housekeeper", home: 0x242f_09fb, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [-470.60, 1241.60, 7.09, 170.0], when: When::InHome, line: Some(("Hold Y   Have a meal", "You had a meal. Health restored.")) , scen: "stand_sweep_withpushbroom" },
+    Post { who: "housekeeper", home: 0x242f_09fb, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [-470.60, 1241.60, 7.09, 170.0], when: When::InHome, line: Some(("Hold Y   Manger un repas", "Tu as mangé. Santé restaurée.")) , scen: "stand_sweep_withpushbroom" },
     // Watson Bay House: lounge, south of the armchairs, facing the arrival
-    Post { who: "housekeeper", home: 0x398a_64a7, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [-4578.20, -2928.60, 5.23, 145.0], when: When::InHome, line: Some(("Hold Y   Have a meal", "You had a meal. Health restored.")) , scen: "stand_sweep_withpushbroom" },
+    Post { who: "housekeeper", home: 0x398a_64a7, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [-4578.20, -2928.60, 5.23, 145.0], when: When::InHome, line: Some(("Hold Y   Manger un repas", "Tu as mangé. Santé restaurée.")) , scen: "stand_sweep_withpushbroom" },
     // Vice Seven Condo, revision 2: bedroom's west side between the console and the bed's foot, facing along it
-    Post { who: "housekeeper", home: 0x5c9c_70e7, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [1360.25, 1379.25, 11.31, 200.0], when: When::InHome, line: Some(("Hold Y   Have a meal", "You had a meal. Health restored.")) , scen: "stand_sweep_withpushbroom" },
+    Post { who: "housekeeper", home: 0x5c9c_70e7, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [1360.25, 1379.25, 11.31, 200.0], when: When::InHome, line: Some(("Hold Y   Manger un repas", "Tu as mangé. Santé restaurée.")) , scen: "stand_sweep_withpushbroom" },
     // Vice Seven Condo, revision 2: back to the north counter, facing the kitchen floor south of the dining table
     // (Facing the stove and counter behind his place: facing the room he
     // wiped the air, run 887; the lead, 2026-12-13.)
-    Post { who: "cook", home: 0x5c9c_70e7, groups: &["staff:cook"], model: "s_m_x_aa_kitchenstaffformal_00", at: [1356.60, 1384.95, 11.34, 30.0], when: When::InHome, line: Some(("Hold Y   Have a meal", "You had a meal. Health restored.")) , scen: "stand_clean_counter" },
+    Post { who: "cook", home: 0x5c9c_70e7, groups: &["staff:cook"], model: "s_m_x_aa_kitchenstaffformal_00", at: [1356.60, 1384.95, 11.34, 30.0], when: When::InHome, line: Some(("Hold Y   Manger un repas", "Tu as mangé. Santé restaurée.")) , scen: "stand_clean_counter" },
     // Key Lento Beach House: lounge, north-east part, facing the arrival
-    Post { who: "housekeeper", home: 0xcb30_8c9e, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [-2321.20, -5521.80, 5.64, 180.0], when: When::InHome, line: Some(("Hold Y   Have a meal", "You had a meal. Health restored.")) , scen: "stand_sweep_withpushbroom" },
+    Post { who: "housekeeper", home: 0xcb30_8c9e, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [-2321.20, -5521.80, 5.64, 180.0], when: When::InHome, line: Some(("Hold Y   Manger un repas", "Tu as mangé. Santé restaurée.")) , scen: "stand_sweep_withpushbroom" },
     // North of the stash in the gym, facing the arrival. Run 194's
     // pent_map_gymwest covers both his post and the floor in front.
-    Post { who: "butler", home: PENTHOUSE, groups: &[BUTLER], model: "s_m_x_aa_barstaffformal_00", at: [-9.65, -963.02, 183.38, 240.0], when: When::InHome, line: Some(("Hold Y   Get ready", "You are ready.")), scen: "dps_stand" },
+    Post { who: "butler", home: PENTHOUSE, groups: &[BUTLER], model: "s_m_x_aa_barstaffformal_00", at: [-9.65, -963.02, 183.38, 240.0], when: When::InHome, line: Some(("Hold Y   Se préparer", "Tu es prêt.")), scen: "dps_stand" },
     // Belville, on the kitchen side of the breakfast bar.
-    Post { who: "housekeeper", home: crate::shopentry::BELVILLE, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [-1441.05, 2996.82, 14.24, 115.0], when: When::InHome, line: Some(("Hold Y   Have a meal", "You had a meal. Health restored.")) , scen: "stand_sweep_withpushbroom" },
+    Post { who: "housekeeper", home: crate::shopentry::BELVILLE, groups: &["staff"], model: "s_f_x_aa_mansionstaffhousekeeper_00", at: [-1441.05, 2996.82, 14.24, 115.0], when: When::InHome, line: Some(("Hold Y   Manger un repas", "Tu as mangé. Santé restaurée.")) , scen: "stand_sweep_withpushbroom" },
 ];
 
 /// A post near the player is staffed within this distance (flat) and height.
@@ -145,7 +145,7 @@ pub(crate) fn cook_hired(home: u32) -> bool {
 fn line_of(post: usize) -> Option<(&'static str, &'static str)> {
     let p = POSTS.get(post)?;
     if p.when == When::InHome && p.groups.first() == Some(&"staff") && cook_hired(p.home) {
-        return Some(("Hold Y   Tidy up", "The rooms are tidy."));
+        return Some(("Hold Y   Ranger", "Les pièces sont rangées."));
     }
     p.line
 }
@@ -157,9 +157,9 @@ fn report(rows: &[(u32, bool, u32)]) -> Option<String> {
     owned.peek()?;
     let total: i64 = owned.map(|(_, _, amount)| i64::from(*amount)).sum();
     Some(if total == 0 {
-        "No takings to collect.".to_owned()
+        "Aucune recette à récupérer.".to_owned()
     } else {
-        format!("{} to collect from your businesses.", crate::shopmoney::money(total))
+        format!("{} à récupérer dans tes entreprises.", crate::shopmoney::money(total))
     })
 }
 
@@ -455,7 +455,7 @@ pub(super) unsafe fn tick(image: usize, me: [u64; 2], s: &mut Rooms, now: u64) {
                         let books = crate::business::phone_view(image).and_then(|rows| report(&rows));
                         (books.map_or_else(|| done.to_owned(), |text| format!("{done} {text}")), 6500)
                     }
-                } else if done == "The rooms are tidy." {
+                } else if done == "Les pièces sont rangées." {
                     (done.to_owned(), 4000)
                 } else {
                     let _ = crate::shophome::meal(image, me);
@@ -501,7 +501,7 @@ mod tests {
     #[test]
     fn butler_reports_only_owned_takings_without_overflow() {
         assert_eq!(report(&[(1, false, 500)]), None);
-        assert_eq!(report(&[(1, true, 0)]).as_deref(), Some("No takings to collect."));
+        assert_eq!(report(&[(1, true, 0)]).as_deref(), Some("Aucune recette à récupérer."));
         assert_eq!(report(&[(1, true, u32::MAX), (2, true, 1), (3, false, 400)]).as_deref(), Some("$4,294,967,296 to collect from your businesses."));
     }
 

@@ -1,0 +1,10 @@
+[package]
+name = "juicemarket-logic"
+description = "JuiceMarket's sums and save lines: rent, resale, money text. No dependencies, tested on any host."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]

@@ -196,7 +196,7 @@ unsafe fn wear(image: usize, menu: &Menu) -> Result<(), &'static str> {
     // SAFETY: recheck ownership, current character and inventory on confirm.
     unsafe {
         let Some((closet, items)) = clothes(image, inv, menu.body) else {
-            return Err("Wardrobe unavailable.");
+            return Err("Armoire indisponible.");
         };
         if !items.iter().any(|i| {
             i.guid == item.guid
@@ -208,16 +208,16 @@ unsafe fn wear(image: usize, menu: &Menu) -> Result<(), &'static str> {
             || clothing_kind(menu.body, item.id) != Some(chosen.kind)
             || !crate::shopentry::owned(BELVILLE)
         {
-            return Err("Clothing unavailable.");
+            return Err("Vêtements indisponibles.");
         }
         if visual::prepare(image, menu.ped, menu.body).is_none() {
-            return Err("Wardrobe unavailable.");
+            return Err("Armoire indisponible.");
         }
         match equipped(image, inv, item) {
             // A previous request may have changed the GUID alone. Allow a
             // visual retry without writing the same inventory item again.
             Some(true) => return Ok(()),
-            None => return Err("Clothing unavailable."),
+            None => return Err("Vêtements indisponibles."),
             Some(false) => {}
         }
         // 0x7ad89f2f8cbcee1d takes (inventory, GUID*, on, reason=0).
@@ -310,7 +310,7 @@ pub(super) unsafe fn step(
             let distance = (pos[0] - FRONT[0]).hypot(pos[1] - FRONT[1]);
             shopprompt::offer(
                 Source::Home,
-                Some((distance, "Hold Y   Use wardrobe".into())),
+                Some((distance, "Hold Y   Ouvrir l'armoire".into())),
             );
             if !shopprompt::pressed(Source::Home) {
                 return true;
@@ -345,12 +345,12 @@ pub(super) unsafe fn step(
                 if let Some(sent) = menu.visual {
                     let ms = now.saturating_sub(sent);
                     if ms < 850 && worn == Some(true) {
-                        shopprompt::offer(Source::Home, Some((0.0, "Changing clothes...".into())));
+                        shopprompt::offer(Source::Home, Some((0.0, "Changement de tenue...".into())));
                         return true;
                     }
                     let mut matched = worn == Some(true) && visual::check(image, ped, item.id, ms);
                     if !matched && worn == Some(true) && ms < 2500 {
-                        shopprompt::offer(Source::Home, Some((0.0, "Changing clothes...".into())));
+                        shopprompt::offer(Source::Home, Some((0.0, "Changement de tenue...".into())));
                         return true;
                     }
                     if matched && !menu.refreshed {
@@ -366,7 +366,7 @@ pub(super) unsafe fn step(
                                 menu.visual = Some(now);
                                 shopprompt::offer(
                                     Source::Home,
-                                    Some((0.0, "Changing clothes...".into())),
+                                    Some((0.0, "Changement de tenue...".into())),
                                 );
                                 return true;
                             }
@@ -376,16 +376,16 @@ pub(super) unsafe fn step(
                     controls::set_chooser(false);
                     notice(
                         if matched {
-                            "Clothing equipped."
+                            "Tenue enfilée."
                         } else {
-                            "Could not confirm the change."
+                            "Impossible de confirmer le changement."
                         },
                         now,
                     );
                     return true;
                 }
                 let Some(ok) = confirmed(worn, elapsed) else {
-                    shopprompt::offer(Source::Home, Some((0.0, "Changing clothes...".into())));
+                    shopprompt::offer(Source::Home, Some((0.0, "Changement de tenue...".into())));
                     return true;
                 };
                 tracing::info!(
@@ -396,14 +396,14 @@ pub(super) unsafe fn step(
                     visual::check(image, ped, item.id, 0);
                     if actor.queue(item.id, false) {
                         menu.visual = Some(now);
-                        shopprompt::offer(Source::Home, Some((0.0, "Changing clothes...".into())));
+                        shopprompt::offer(Source::Home, Some((0.0, "Changement de tenue...".into())));
                         return true;
                     }
                 }
                 tracing::warn!("home wardrobe: no visual request for {:08x}", item.id);
                 *state = None;
                 controls::set_chooser(false);
-                notice("Could not confirm the change.", now);
+                notice("Impossible de confirmer le changement.", now);
                 return true;
             }
             if key & controls::CHOOSE_A != 0 {
@@ -434,12 +434,12 @@ pub(super) unsafe fn step(
                     "home wardrobe: unavailable for character {character:08x}, equip resolved {}",
                     image + EQUIP != 0
                 );
-                notice("Wardrobe unavailable.", now);
+                notice("Armoire indisponible.", now);
                 return true;
             };
             let Some((closet, owned)) = clothes(image, inv, body) else {
                 tracing::warn!("home wardrobe: no matching inventory wardrobe for {body:08x}");
-                notice("Wardrobe unavailable.", now);
+                notice("Armoire indisponible.", now);
                 return true;
             };
             let count = owned.len();
@@ -478,7 +478,7 @@ pub(super) unsafe fn step(
                 items.len()
             );
             if items.is_empty() {
-                notice("No clothing available.", now);
+                notice("Aucun vêtement disponible.", now);
                 return true;
             }
             let selected = items
@@ -506,7 +506,7 @@ pub(super) unsafe fn step(
                 let item = &choice.item;
                 let name = &choice.name;
                 let worn = if equipped(image, inv, item) == Some(true) {
-                    " (worn)"
+                    " (porté)"
                 } else {
                     ""
                 };
@@ -517,7 +517,7 @@ pub(super) unsafe fn step(
                     item.id
                 );
                 menu.label = format!(
-                    "{}/{}  {:.36}{worn}   Left/Right  Browse   A  Wear   B  Back",
+                    "{}/{}  {:.36}{worn}   Gauche/Droite  Parcourir   A  Porter   B  Retour",
                     menu.selected + 1,
                     menu.items.len(),
                     name

@@ -47,7 +47,7 @@ pub(crate) fn pitch(key: u32, group: usize, name: &str) -> Option<&'static str> 
         "June Warehouse" => Some("Storage and distribution. The inventory is not itemised."),
         "Farm Fix Lab" => Some("Chemistry, practised a long way from town."),
         "Palmer Fishing Dock" => Some("Imports arrive by sea. Customs are not involved."),
-        "Summary" if group == 9 => Some("Your interests at a glance. Keep this page to yourself."),
+        "Résumé" if group == 9 => Some("Your interests at a glance. Keep this page to yourself."),
         _ => None,
     };
     if op.is_some() {
@@ -111,7 +111,7 @@ pub(crate) fn pitch(key: u32, group: usize, name: &str) -> Option<&'static str> 
             None
         };
     }
-    if crate::shopempire::is_ours(key) || crate::shopstash::is_ours(key) || crate::business::is_privacy(key) || crate::business::upgrades::is_ours(key) {
+    if crate::shopempire::is_ours(key) || crate::shopstash::is_ours(key) || crate::business::is_privacy(key) || crate::homerent::is_ours(key) || crate::business::upgrades::is_ours(key) {
         return None;
     }
     // Garages, then vehicles by class.

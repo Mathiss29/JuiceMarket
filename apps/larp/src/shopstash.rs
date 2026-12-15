@@ -137,11 +137,11 @@ pub(crate) fn main_home() -> Option<u32> {
 /// Answers the text for the player.
 pub(crate) fn set_main_home(key: u32) -> String {
     let Some(way) = crate::shopentry::WAYS.iter().find(|w| w.key == key && (w.made.is_some() || spot_of(key).is_some())) else {
-        return "That is not one of your homes.".to_owned();
+        return "Ce n'est pas l'une de tes maisons.".to_owned();
     };
     let mut s = STATE.lock().unwrap_or_else(|e| e.into_inner());
     if s.main == Some(key) {
-        return format!("{} is already your main home.", way.name);
+        return format!("{} est déjà ta résidence principale.", way.name);
     }
     if let Some(old) = s.main {
         crate::shoprooms::set_extras(old, Vec::new());
@@ -150,9 +150,9 @@ pub(crate) fn set_main_home(key: u32) -> String {
     s.tier = None;
     tracing::info!("stash: main home {} ({key:08x}); the stash ({}) moves there", way.name, money(s.amount));
     if s.amount > 0 {
-        format!("{} is your main home. Your stash of {} is there now.", way.name, money(s.amount))
+        format!("{} est ta résidence principale. Ta planque de {} y est maintenant.", way.name, money(s.amount))
     } else {
-        format!("{} is your main home. Stash cash there.", way.name)
+        format!("{} est ta résidence principale. Planque ton argent là-bas.", way.name)
     }
 }
 
@@ -173,7 +173,7 @@ pub(crate) fn rows() -> Vec<menu::Entry> {
         .iter()
         .enumerate()
         .filter(|(_, w)| crate::shopentry::is_home(w))
-        .map(|(i, w)| menu::Entry { key: ROW_KEY | i as u32, name: format!("Home: make {} your main home", w.name) })
+        .map(|(i, w)| menu::Entry { key: ROW_KEY | i as u32, name: format!("Maison : faire de {} ta résidence principale", w.name) })
         .collect()
 }
 
@@ -185,11 +185,11 @@ pub(crate) fn is_ours(key: u32) -> bool {
 /// button of, its name and its text.
 pub(crate) fn detail(key: u32) -> Option<(u32, String, String)> {
     let w = crate::shopentry::WAYS.get((key & 0xff) as usize).filter(|_| is_ours(key))?;
-    Some((w.key, "Main home".to_owned(), format!("Your stash of cash is kept in your main home. Hold Y at its stash spot in {} to put money in or take it out.", w.name)))
+    Some((w.key, "Résidence principale".to_owned(), format!("Ta planque d'argent est dans ta résidence principale. Maintiens Y à l'endroit de la planque dans {} pour déposer ou retirer de l'argent.", w.name)))
 }
 
 /// The rows' live state for the phone app (a button on each owned home's
-/// page; "Main home" on the one that is) and the rows to hide (homes not
+/// page; "Résidence principale" on the one that is) and the rows to hide (homes not
 /// owned).
 pub(crate) fn live() -> (Vec<(u32, menu::Live)>, Vec<u32>) {
     let main = main_home();
@@ -200,9 +200,9 @@ pub(crate) fn live() -> (Vec<(u32, menu::Live)>, Vec<u32>) {
         if !crate::shopentry::owned(w.key) {
             hidden.push(e.key);
         } else if main == Some(w.key) {
-            live.push((e.key, menu::Live { button: Some("Your stash is here".into()), tag: Some("Main home".into()), disabled: true, ..Default::default() }));
+            live.push((e.key, menu::Live { button: Some("Ta planque est ici".into()), tag: Some("Résidence principale".into()), disabled: true, ..Default::default() }));
         } else {
-            live.push((e.key, menu::Live { button: Some("Make it your main home".into()), price: Some("No charge".into()), ..Default::default() }));
+            live.push((e.key, menu::Live { button: Some("En faire ta résidence principale".into()), price: Some("Gratuit".into()), ..Default::default() }));
         }
     }
     (live, hidden)
@@ -213,8 +213,8 @@ pub(crate) fn ask(key: u32) {
     let i = (key & 0xff) as usize;
     let text = match crate::shopentry::WAYS.get(i) {
         Some(w) if crate::shopentry::owned(w.key) => set_main_home(w.key),
-        Some(w) => format!("Buy {} first.", w.name),
-        None => "That is not one of your homes.".to_owned(),
+        Some(w) => format!("Achète d'abord {}.", w.name),
+        None => "Ce n'est pas l'une de tes maisons.".to_owned(),
     };
     menu::status(text);
 }
@@ -706,11 +706,11 @@ unsafe fn step(image: usize, handler: usize, now: u64) {
                 }
                 s.tier = None;
                 let text = match (stash, moved) {
-                    (true, 0) => format!("Not stashed: {}.", o.why()),
-                    (true, m) => format!("{} stashed. Stash: {}.", money(m), money(s.amount)),
-                    (false, 0) => "Nothing taken: your accounts are full.".to_owned(),
-                    (false, m) if m < i64::from(asked) => format!("{} taken; your accounts are full. Stash: {}.", money(m), money(s.amount)),
-                    (false, m) => format!("{} taken. Stash: {}.", money(m), money(s.amount)),
+                    (true, 0) => format!("Rien déposé : {}.", o.why()),
+                    (true, m) => format!("{} déposés. Planque : {}.", money(m), money(s.amount)),
+                    (false, 0) => "Rien retiré : tes comptes sont pleins.".to_owned(),
+                    (false, m) if m < i64::from(asked) => format!("{} retirés ; tes comptes sont pleins. Planque : {}.", money(m), money(s.amount)),
+                    (false, m) => format!("{} retirés. Planque : {}.", money(m), money(s.amount)),
                 };
                 tracing::info!("stash: {text} (cash {} -> {})", money(o.before), money(o.after));
                 s.notice = Some((text, now + 4000));
@@ -735,7 +735,7 @@ unsafe fn step(image: usize, handler: usize, now: u64) {
             return;
         };
         if s.job.is_some() {
-            crate::shopprompt::offer(Source::Stash, Some((d, "Counting the cash.".to_owned())));
+            crate::shopprompt::offer(Source::Stash, Some((d, "Comptage de l'argent.".to_owned())));
             return;
         }
         // The options: stash steps, then take steps while there is a stash.
@@ -748,7 +748,7 @@ unsafe fn step(image: usize, handler: usize, now: u64) {
         let option = options[((now - since) / STEP_MS) as usize % options.len()];
         s.shown.push((now, Some(option)));
         s.shown.retain(|x| now < x.0 + 1500);
-        let line = if option.0 { format!("Hold Y   Stash {}", money(i64::from(option.1))) } else { format!("Hold Y   Take {}", money(i64::from(option.1))) };
+        let line = if option.0 { format!("Hold Y   Déposer {}", money(i64::from(option.1))) } else { format!("Hold Y   Retirer {}", money(i64::from(option.1))) };
         crate::shopprompt::offer(Source::Stash, Some((d, line)));
         if crate::shopprompt::pressed(Source::Stash) {
             // The option that showed when the hold began (0.6 s ago).
@@ -760,7 +760,7 @@ unsafe fn step(image: usize, handler: usize, now: u64) {
                     tracing::info!("stash: {ask:?} asked at the spot");
                     s.job = Some((t, chosen.0, chosen.1));
                 }
-                Err(e) => s.notice = Some((format!("Not now: {e}."), now + 3000)),
+                Err(e) => s.notice = Some((format!("Pas maintenant : {e}."), now + 3000)),
             }
             s.since = Some(now);
         }

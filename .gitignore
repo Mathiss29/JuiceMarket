@@ -35,3 +35,5 @@ node_modules/
 /storage/
 /target-dll
 /target-play
+dist/
+.superpowers/
