@@ -258,7 +258,7 @@ fn place(row: Row) -> (u32, &'static str) {
 }
 
 /// A name inside a sentence: its first letter small unless the first word is
-/// all capitals ("Tables VIP", "DJs" stay).
+/// all capitals ("DJ invités" stays; "Tables VIP" becomes "tables VIP").
 fn lower(name: &str) -> String {
     let first = name.split(' ').next().unwrap_or("");
     if first.len() > 1 && first.chars().filter(char::is_ascii_alphabetic).all(|c| c.is_ascii_uppercase()) {
@@ -724,7 +724,7 @@ mod tests {
         assert_eq!(upgrade(Row::Op(0, Some(0))).unwrap().1, "Les fournitures coûtent 48 $ pièce au lieu de 60 $.");
         assert_eq!(upgrade(Row::Op(0, Some(1))).unwrap().1, "Les acheteurs paient 275 $ l'unité (pill) au lieu de 250 $, avant le bonus de distance.");
         assert_eq!(upgrade(Row::Op(0, Some(2))).unwrap().1, "Contient 50 pills et 50 fournitures.");
-        assert_eq!(lower("Tables VIP"), "Tables VIP");
+        assert_eq!(lower("Tables VIP"), "tables VIP");
         assert_eq!(lower("DJ invités"), "DJ invités");
         assert_eq!(lower("Horaires prolongés"), "horaires prolongés");
         for e in rows() {
