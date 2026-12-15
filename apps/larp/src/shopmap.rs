@@ -454,6 +454,7 @@ unsafe fn step(image: usize, s: &mut State, now: u64) -> u64 {
             }
             wanted.extend(crate::business::wanted_blips());
             wanted.extend(crate::shopempire::wanted_blips());
+            wanted.extend(crate::ce_main::wanted_blips());
             if let Some(pin) = crate::shoprooms::lot::marked_bay() {
                 if let Some(name) = crate::shoprooms::lot::marked_name() {
                     wanted.push(Marker::new(pin, &name, Status::Destination));

@@ -585,6 +585,8 @@ extern "C" fn player_ped_id(context: *mut Context) {
         crate::business::tick(image, original);
         crate::homerent::tick(image, original);
         crate::shopempire::tick(image, original);
+        // Criminal Empire, V0.1 (ce_main.rs).
+        crate::ce_main::tick(image, original);
         crate::shopmap::tick(image);
         // SAFETY: as above.
         unsafe { crate::shopclock::tick(image, now) };
@@ -957,6 +959,8 @@ pub(crate) fn install(image: usize) {
         // empire's rows (shopempire.rs; listed once a business is owned).
         list.extend(crate::business::BUSINESSES.iter().map(|b| Entry { key: b.key, name: crate::business::row_name(b) }));
         list.extend(crate::shopempire::rows());
+        // Criminal Empire's pages and buttons (ce_phone.rs).
+        list.extend(crate::ce_phone::rows());
         // The main home's rows (shopstash.rs).
         list.extend(crate::shopstash::rows());
         // The homes' packs: fixtures bought for an owned home (shoppacks.rs).
@@ -989,6 +993,7 @@ pub(crate) fn install(image: usize) {
         crate::business::install();
         crate::homerent::install();
         crate::shopempire::install();
+        crate::ce_main::install();
         // The properties the mod makes into homes (shopentry.rs WAYS) show
         // the home's name; the game gives them none (run 89).
         let homes: Vec<(u32, String)> = crate::shopentry::WAYS.iter().filter(|w| crate::shopentry::is_home(w)).map(|w| (w.key, w.name.to_owned())).collect();
@@ -1502,6 +1507,10 @@ fn buy_tick() {
                     crate::shopempire::ask(key);
                     return;
                 }
+                if crate::ce_phone::is_ours(key) {
+                    crate::ce_main::ask(key);
+                    return;
+                }
                 if crate::shopstash::is_ours(key) {
                     crate::shopstash::ask(key);
                     return;
@@ -1948,7 +1957,7 @@ fn dearest_vehicle() -> u32 {
     let image = IMAGE.load(Ordering::Relaxed);
     let mut priced: Vec<(u32, u32, String)> = menu::catalog()
         .iter()
-        .filter(|e| e.key != crate::shopentry::BELVILLE && !HOUSES.contains(&e.key) && !HOMES.contains(&e.key) && !crate::business::is_business(e.key) && !crate::shopempire::is_ours(e.key))
+        .filter(|e| e.key != crate::shopentry::BELVILLE && !HOUSES.contains(&e.key) && !HOMES.contains(&e.key) && !crate::business::is_business(e.key) && !crate::shopempire::is_ours(e.key) && !crate::ce_phone::is_ours(e.key))
         // SAFETY: on the hook's script thread; the database is loaded (the
         // player is in the world when a test buys).
         .filter_map(|e| unsafe { price_of(image, e.key) }.map(|p| (e.key, p, menu::shown(e))))
@@ -2810,8 +2819,8 @@ pub(crate) unsafe fn lend_costs(image: usize) -> bool {
         let mut all = old.to_vec();
         let mut added = 0;
         for e in menu::catalog() {
-            // The mod's businesses and empire rows are no items of the title.
-            if e.key != crate::shopentry::BELVILLE && find(e.key).is_none() && !crate::business::is_business(e.key) && !crate::shopempire::is_ours(e.key) {
+            // The mod's businesses, empire and Criminal Empire rows are no items of the title.
+            if e.key != crate::shopentry::BELVILLE && find(e.key).is_none() && !crate::business::is_business(e.key) && !crate::shopempire::is_ours(e.key) && !crate::ce_phone::is_ours(e.key) {
                 let mut new = if HOUSES.contains(&e.key) { house } else { car };
                 new[..4].copy_from_slice(&e.key.to_le_bytes());
                 all.push(new);

@@ -126,6 +126,7 @@ fn owners_lines() -> Vec<String> {
     lines.extend(crate::shoprooms::fitness::save_lines());
     lines.extend(crate::shoprooms::lot::save_lines());
     lines.extend(crate::homerent::save_lines());
+    lines.extend(crate::ce_main::save_lines());
     lines
 }
 
@@ -431,6 +432,7 @@ unsafe fn apply(seen: Option<SaveSeen>, image: usize, inventory: u32) {
     crate::business::restore(&lines);
     crate::homerent::restore(&lines);
     crate::shopempire::restore(&lines);
+    crate::ce_main::restore(&lines);
     crate::shopstash::restore(&lines);
     crate::shopentry::restore_deed(&lines);
     crate::shoprooms::fixture_restore(&lines);
@@ -447,10 +449,11 @@ unsafe fn apply(seen: Option<SaveSeen>, image: usize, inventory: u32) {
     // lines taken: the same but for comments and line order).
     // (Every owner's tag: b businesses, e the empire, s the stash, h home deeds, f fixtures,
     // g bodyguards, u upgrades, y a yacht's crew, c the cruise ship, t the
-    // days a Work out raised stamina, l the parking lot, r JuiceMarket's rentals.)
+    // days a Work out raised stamina, l the parking lot, r JuiceMarket's rentals,
+    // ce Criminal Empire.)
     // ("s amount 0", written by builds before 4756bef, is what no stash line
     // restores: left out on both sides.)
-    let read: Vec<String> = lines.iter().filter(|l| ["b ", "e ", "s ", "h ", "f ", "g ", "u ", "y ", "c ", "t ", "l ", "r "].iter().any(|t| l.starts_with(t))).map(|l| strip(l)).filter(|l| l != "s amount 0").collect();
+    let read: Vec<String> = lines.iter().filter(|l| ["b ", "e ", "s ", "h ", "f ", "g ", "u ", "y ", "c ", "t ", "l ", "r ", "ce "].iter().any(|t| l.starts_with(t))).map(|l| strip(l)).filter(|l| l != "s amount 0").collect();
     let held: Vec<String> = owners_lines().iter().map(|l| strip(l)).collect();
     let same = read.iter().all(|l| held.contains(l)) && held.iter().all(|l| read.contains(l));
     tracing::info!("mod state: applied; the owners hold {} lines, {} the lines taken: {}", held.len(), if same { "the same as" } else { "NOT the same as" }, held.join("; "));

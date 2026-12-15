@@ -103,6 +103,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ce-logic"
+version = "0.1.0"
+dependencies = [
+ "juicemarket-logic",
+]
+
+[[package]]
 name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -229,6 +236,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "blake3",
+ "ce-logic",
  "clap",
  "juicemarket-logic",
  "larp-core",
@@ -512,6 +520,7 @@ checksum = "ccd077a3f06e5fc42b04bb59f70d5fe0cdb2c119eef0e240af7e287180ee23ba"
 name = "phonemod"
 version = "0.1.0"
 dependencies = [
+ "ce-logic",
  "juicemarket-logic",
  "larp-core",
  "modsig",

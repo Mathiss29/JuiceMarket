@@ -22,7 +22,7 @@ const CASH: u32 = 0x7c40_7083;
 
 /// The groups in the order the app lists them, with their symbols
 /// (Segoe UI Symbol).
-const GROUPS: [(&str, char); 14] = [
+const GROUPS: [(&str, char); 15] = [
     ("Voitures", '\u{1F697}'),
     ("Motos et vélos", '\u{1F3CD}'),
     ("Camions, vans et utilitaires", '\u{1F69A}'),
@@ -38,6 +38,8 @@ const GROUPS: [(&str, char); 14] = [
     // (After "Autres": the groups' numbers above stay as they were.)
     ("Pots-de-vin", '\u{1F46E}'),
     ("Transport privé", ' '),
+    // Criminal Empire (ce_phone.rs): its own tile on the home page.
+    (crate::ce_phone::GROUP, '\u{1F4BC}'),
 ];
 
 /// The class of a vehicle model (the catalogue's model names, vehicles.tsv).
@@ -88,6 +90,12 @@ pub(crate) fn install() {
         // supplies and upgrades as buttons on its page.
         if let Some(car) = crate::shopvalet::vehicle_key(e.key) {
             details.push((0, Detail { key: e.key, group: "Voitures".into(), icon: ' ', about: String::new(), picture: None, parent: Some(car), name: Some("Appeler le voiturier".into()), picture2: None }));
+            continue;
+        }
+        // Criminal Empire: Rapport, Affaires and Caisse listed, the contracts
+        // and the cash box's moves as buttons on their pages; no pictures.
+        if let Some((parent, name, about)) = crate::ce_phone::detail(e.key) {
+            details.push((14, Detail { key: e.key, group: GROUPS[14].0.into(), icon: GROUPS[14].1, about, picture: None, parent, name: Some(name), picture2: None }));
             continue;
         }
         if let Some((about, model)) = crate::shoprooms::rides::detail(e.key) {
@@ -710,7 +718,7 @@ fn live_tick(image: usize, handler: usize, now: u64) {
     let mut valet_hidden = Vec::new();
     for e in menu::catalog() {
         if crate::shopvalet::vehicle_key(e.key).is_some() || crate::shoprooms::rides::is_ours(e.key) { continue; }
-        if crate::shopempire::is_ours(e.key) || crate::business::is_business(e.key) || crate::shoppacks::is_ours(e.key) || crate::shoprooms::yacht::is_ours(e.key) {
+        if crate::shopempire::is_ours(e.key) || crate::business::is_business(e.key) || crate::shoppacks::is_ours(e.key) || crate::shoprooms::yacht::is_ours(e.key) || crate::ce_phone::is_ours(e.key) {
             continue;
         }
         // SAFETY: as above.
@@ -887,6 +895,10 @@ fn live_tick(image: usize, handler: usize, now: u64) {
     menu::set_hidden_part("lot", hidden);
     // The bribes' price for the stars now and the look-away's time left.
     live.extend(crate::shoprooms::bribes::live());
+    // Criminal Empire's pages and buttons; contracts not offered hidden.
+    let (ce, hidden) = crate::ce_phone::live();
+    live.extend(ce);
+    menu::set_hidden_part("ce", hidden);
     let payable = MONEY.load(Ordering::Relaxed);
     menu::set_live(live, (payable != u64::MAX).then_some(payable as i64));
 }

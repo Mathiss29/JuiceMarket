@@ -81,6 +81,11 @@ pub(crate) const SECTIONS: &[(&str, &str)] = &[
     ("empire", "Ventes, descentes, la police, et l'équipement, le personnel et la sécurité des opérations."),
     ("bribes", "L'onglet Pots-de-vin : effacer le niveau de recherche, la police détourne le regard et dégager la route."),
     ("bodyguards", "Gardes du corps : les frais d'embauche et le salaire prélevé chaque jour à minuit, heure du jeu."),
+    (
+        "criminal_empire",
+        "Criminal Empire (V0.1 « Contrebandier ») : contrats de livraison, chaleur policière, fiabilité et caisse de l'organisation.\n\
+         Les primes arrivent dans la caisse de l'organisation ; dépose et retire depuis la page Caisse de l'appli.",
+    ),
 ];
 
 tunables! {
@@ -311,6 +316,33 @@ tunables! {
     GUARD_DETAIL_WAGE: "bodyguards" "security_detail_wage" 750 [0, DAILY] 0 "dollars par jour" "A security detail's wage.";
     GUARD_CONTRACTOR_FEE: "bodyguards" "private_contractor_fee" 75_000 [0, MONEY] 0 "dollars" "Hire a private contractor.";
     GUARD_CONTRACTOR_WAGE: "bodyguards" "private_contractor_wage" 2_500 [0, DAILY] 0 "dollars par jour" "A private contractor's wage.";
+
+    CE_TIME_SCALE: "criminal_empire" "ce_time_scale" 1.0 [0.1, 100] 1 "fois" "Vitesse de la simulation : 1 suit l'horloge du jeu (une heure de jeu = 5 minutes réelles), 2 va deux fois plus vite.";
+    CE_OFFERS: "criminal_empire" "ce_contracts_offered" 3 [1, 6] 0 "contrats" "Nombre de contrats proposés à la fois.";
+    CE_PRICE_ELECTRONICS: "criminal_empire" "ce_electronics_unit_price" 450 [0, DAILY] 0 "dollars" "Prime par carton d'électronique livré, avant le bonus de distance.";
+    CE_PRICE_AUTO_PARTS: "criminal_empire" "ce_auto_parts_unit_price" 300 [0, DAILY] 0 "dollars" "Prime par caisse de pièces auto livrée.";
+    CE_PRICE_FAKES: "criminal_empire" "ce_luxury_fakes_unit_price" 350 [0, DAILY] 0 "dollars" "Prime par sac de contrefaçons de luxe livré.";
+    CE_PRICE_ALCOHOL: "criminal_empire" "ce_alcohol_unit_price" 200 [0, DAILY] 0 "dollars" "Prime par caisse d'alcool hors taxe livrée.";
+    CE_BONUS_PER_KM: "criminal_empire" "ce_distance_bonus_percent_per_km" 10 [0, 100] 0 "pour cent" "La prime augmente de tant pour chaque km entre le ramassage et la livraison (ligne droite).";
+    CE_BONUS_MOST: "criminal_empire" "ce_distance_bonus_most_percent" 100 [0, 400] 0 "pour cent" "Le bonus de distance au plus.";
+    CE_TIER1_PAY: "criminal_empire" "ce_tier1_pay_percent" 125 [100, 500] 0 "pour cent" "Prime d'un contrat de palier 1 (fiabilité suffisante), en part de la prime normale.";
+    CE_TIER2_PAY: "criminal_empire" "ce_tier2_pay_percent" 150 [100, 500] 0 "pour cent" "Prime d'un contrat de palier 2.";
+    CE_TIER1_RELIABILITY: "criminal_empire" "ce_tier1_reliability" 30 [0, 100] 0 "points" "Fiabilité qui débloque les contrats de palier 1 chez un partenaire.";
+    CE_TIER2_RELIABILITY: "criminal_empire" "ce_tier2_reliability" 60 [0, 100] 0 "points" "Fiabilité qui débloque les contrats de palier 2.";
+    CE_DEADLINE_BASE: "criminal_empire" "ce_deadline_base_hours" 3 [1, 48] 0 "heures de jeu" "Délai d'un contrat : cette base, plus le temps selon la distance.";
+    CE_DEADLINE_PER_KM: "criminal_empire" "ce_deadline_hours_per_km" 1.0 [0, 12] 1 "heures de jeu" "Délai ajouté par km entre le ramassage et la livraison.";
+    CE_MIN_KM: "criminal_empire" "ce_min_distance_km" 1.0 [0, 20] 1 "km" "Distance minimale entre le ramassage et la livraison d'un contrat.";
+    CE_HEAT_PER_DELIVERY: "criminal_empire" "ce_heat_per_delivery" 8 [0, 100] 0 "points" "Chaleur gagnée à chaque livraison (sur 100).";
+    CE_HEAT_PER_TIER: "criminal_empire" "ce_heat_per_tier" 2 [0, 100] 0 "points" "Chaleur en plus par palier du contrat livré.";
+    CE_HEAT_DECAY: "criminal_empire" "ce_heat_decay_per_day" 5 [0, 100] 0 "points par jour de jeu" "Chaleur perdue chaque jour de jeu.";
+    CE_STAR_PERCENT: "criminal_empire" "ce_star_chance_percent" 10 [0, 100] 0 "pour cent" "Chance d'étoiles à une livraison quand tout est calme ; doublée en Surveillance (25+), triplée en Enquête (50+), quadruplée au-delà. 0 : jamais.";
+    CE_STARS: "criminal_empire" "ce_stars" 1 [1, 5] 0 "étoiles" "Le niveau de recherche donné à une livraison qui tourne mal.";
+    CE_BRIBE_HEAT: "criminal_empire" "ce_contact_heat" 20 [0, 100] 0 "points" "Payer un contact : la chaleur retirée.";
+    CE_BRIBE_PRICE: "criminal_empire" "ce_contact_price_per_level" 10_000 [0, MONEY] 0 "dollars" "Payer un contact : le prix, multiplié par le niveau de chaleur (Calme 1, Surveillance 2...). Payé depuis la caisse.";
+    CE_RELIABILITY_START: "criminal_empire" "ce_reliability_start" 10 [0, 100] 0 "points" "Fiabilité de départ auprès de chaque partenaire.";
+    CE_RELIABILITY_GAIN: "criminal_empire" "ce_reliability_gain" 6 [0, 100] 0 "points" "Fiabilité gagnée par contrat livré à temps.";
+    CE_RELIABILITY_LOSS: "criminal_empire" "ce_reliability_loss" 12 [0, 100] 0 "points" "Fiabilité perdue par contrat raté, abandonné ou perdu.";
+    CE_CASH_STEP: "criminal_empire" "ce_cash_step" 10_000 [100, MONEY] 0 "dollars" "Le montant des boutons Déposer et Retirer de la page Caisse.";
 }
 
 /// Every number's built-in value, in TABLE's order.

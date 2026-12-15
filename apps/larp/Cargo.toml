@@ -14,6 +14,7 @@ path = "src/main.rs"
 [dependencies]
 larp-core.workspace = true
 juicemarket-logic.workspace = true
+ce-logic.workspace = true
 larp-pe.workspace = true
 larp-loader.workspace = true
 larp-hle.workspace = true

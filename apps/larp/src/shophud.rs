@@ -367,6 +367,7 @@ fn place(src: Source, pos: [f32; 3]) -> Option<[f32; 3]> {
         })),
         Source::Business => near(&mut crate::business::BUSINESSES.iter().map(|b| [b.spot[0], b.spot[1], b.spot[2]])),
         Source::Empire => near(&mut crate::shopempire::OPS.iter().map(|o| [o.spot[0], o.spot[1], o.spot[2]]).chain(crate::shopempire::SELL_POINTS.iter().map(|p| p.spot))),
+        Source::CriminalEmpire => near(&mut crate::ce_world::PLACES.iter().map(|p| p.at)),
         // A source added in another branch (a room's furniture): on the player.
         #[allow(unreachable_patterns)]
         _ => None,

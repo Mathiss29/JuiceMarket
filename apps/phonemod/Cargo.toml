@@ -15,6 +15,7 @@ crate-type = ["cdylib"]
 larp-core.workspace = true
 modsig = { path = "../../crates/modsig" }
 juicemarket-logic.workspace = true
+ce-logic.workspace = true
 # The mod's shared files call these names; the DLL gives its own.
 larp_hle = { path = "../../crates/phonemod-hle", package = "phonemod-hle" }
 larp_loader = { path = "../../crates/phonemod-loader", package = "phonemod-loader" }
