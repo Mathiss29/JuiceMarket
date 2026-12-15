@@ -11,6 +11,15 @@
 
 #[path = "../../larp/src/business.rs"]
 mod business;
+// Criminal Empire (crates\ce-logic for its rules).
+#[path = "../../larp/src/ce_contracts.rs"]
+mod ce_contracts;
+#[path = "../../larp/src/ce_main.rs"]
+mod ce_main;
+#[path = "../../larp/src/ce_phone.rs"]
+mod ce_phone;
+#[path = "../../larp/src/ce_world.rs"]
+mod ce_world;
 #[path = "../../larp/src/homerent.rs"]
 mod homerent;
 #[path = "../../larp/src/modaddr.rs"]

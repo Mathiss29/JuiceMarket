@@ -40,17 +40,19 @@ const NOTICE_FOR: Duration = Duration::from_secs(7);
 /// (2026-12-12: "vics, houses, business, drugs, then a tab for my new idea
 /// bribes"; the bodyguards fit none of them, a sixth tab). A group in none of
 /// them goes on the first. LB/RB or left/right on the home page change tab.
-const TABS: [(&str, &[&str]); 6] = [
+/// Criminal Empire (apps/larp/src/ce_phone.rs) has the seventh tile.
+const TABS: [(&str, &[&str]); 7] = [
     ("Véhicules", &["Voitures", "Motos et vélos", "Camions, vans et utilitaires", "Bateaux", "Hélicoptères", "Avions", "Transport privé", "Autres"]),
     ("Maisons", &["Garages", "Maisons"]),
     ("Entreprises", &["Entreprises"]),
     ("Drogue", &["Empire"]),
     ("Pots-de-vin", &["Pots-de-vin"]),
     ("Gardes", &["Gardes du corps"]),
+    ("Criminal Empire", &["Criminal Empire"]),
 ];
 
 /// Each home tile's icon (Segoe UI Symbol), in TABS' order.
-const TAB_ICONS: [char; 6] = ['\u{1F697}', '\u{1F3E0}', '\u{1F3EA}', '\u{1F33F}', '\u{1F6E1}', '\u{1F465}'];
+const TAB_ICONS: [char; 7] = ['\u{1F697}', '\u{1F3E0}', '\u{1F3EA}', '\u{1F33F}', '\u{1F6E1}', '\u{1F465}', '\u{1F4BC}'];
 /// The home grid's columns.
 const GRID_COLS: usize = 2;
 /// The rows under the home grid: the price switch and the full list.
@@ -165,9 +167,10 @@ fn groups(by_price: bool) -> Vec<Group> {
     let order = |g: &Group| details.iter().position(|d| d.group == g.name).unwrap_or(usize::MAX);
     groups.sort_by_key(order);
     for g in &mut groups {
-        // The empire and the bodyguards keep their own order (the summary
-        // first, the bodyguards' tiers by price).
-        if g.name == "Empire" || g.name == "Gardes du corps" {
+        // The empire, the bodyguards and Criminal Empire keep their own
+        // order (the summary first, the bodyguards' tiers by price, Rapport,
+        // Affaires, Caisse).
+        if g.name == "Empire" || g.name == "Gardes du corps" || g.name == "Criminal Empire" {
             continue;
         }
         if by_price {

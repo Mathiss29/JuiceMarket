@@ -5,6 +5,10 @@
 
 mod agility;
 mod business;
+mod ce_contracts;
+mod ce_main;
+mod ce_phone;
+mod ce_world;
 mod homerent;
 mod census;
 mod copyback;

@@ -20,9 +20,24 @@ NOUVEAU DANS JUICEMARKET
 - L'application, les maisons, garages, équipements, entreprises et messages
   d'argent sont en français.
 
+CRIMINAL EMPIRE V0.1 « CONTREBANDIER » (EN TEST)
+- Une case « Criminal Empire » dans l'application : Rapport, Affaires, Caisse.
+- Affaires : trois contrats de livraison proposés. Accepte-en un : le
+  ramassage apparaît sur la carte. Maintiens Y sur place pour charger, puis
+  va à la livraison avant la fin du délai (en heures de jeu).
+- La prime arrive dans la caisse de l'organisation. Page Caisse : retirer vers
+  ton argent, déposer, ou payer un contact pour faire baisser la chaleur.
+- Chaque livraison fait monter la chaleur policière : plus elle est haute,
+  plus la police risque d'arriver à la livraison. Elle baisse avec le temps.
+- Mort ou arrêté avec la cargaison : elle est perdue et le contrat raté.
+- Livrer à temps fait monter ta fiabilité ; à 30 puis 60, de meilleurs
+  contrats arrivent. Un contrat raté ou abandonné la fait baisser.
+- Pendant une mission de l'histoire, aucun contrat ne démarre.
+
 RÉGLAGES
 juicemarket.ini (dans mods\) : prix, loyers ([rentals]), durée d'attente du
-loyer, pourcentage de revente. Modifie, enregistre, relance le jeu.
+loyer, pourcentage de revente, Criminal Empire ([criminal_empire] : vitesse,
+primes, chaleur, fiabilité). Modifie, enregistre, relance le jeu.
 
 DÉSINSTALLATION
 Ferme le jeu et retire juicemarket.dll du dossier mods. Tes sauvegardes du jeu
